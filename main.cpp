@@ -1,190 +1,127 @@
 #include <iostream>
 #include <string>
+
 using namespace std;
 
-// Classes hereeee
-
 class Concert {
+  private:
     int id, capacity, ticketsSold;
     string title, artist, date;
     float basePrice;
 };
 
 class Ticket {
-protected:
+  protected:
     int ticketId, concertId;
     string buyerName;
     float basePrice;
 };
 
-class StandardTicket : public Ticket {
+class StandardTicket : public Ticket {};
 
-};
-
-class VIPTicket : public Ticket {
-
-};
+class VIPTicket : public Ticket {};
 
 // Function
-
 void addConcertMenu() {
-    cout << "\nAdd concert\n";
+  cout << "\nAdd concert\n";
 }
 
 void viewConcertMenu() {
-    cout << "\nView concert\n";
+  cout << "\nView concert\n";
 }
 
 void searchConcertMenu() {
-    cout << "\nSearch concert\n";
+  cout << "\nSearch concert\n";
 }
 
 void updateConcertMenu() {
-    cout << "\nUpdate concert\n";
+  cout << "\nUpdate concert\n";
 }
 
 void cancelConcertMenu() {
-    cout << "\nCancel concert\n";
+  cout << "\nCancel concert\n";
 }
 
 void bookTicketMenu() {
-    cout << "\nBook ticket\n";
-
-    int ticket;
-    cout << "\nEnter your selected ticket: ";
-    cin >> ticket;
+  cout << "\nBook ticket\n";
+  int ticket;
+  cout << "\nEnter your selected ticket: ";
+  cin >> ticket;
 }
 
 void viewTicketMenu() {
-    cout << "\nView/Cancel ticket booking\n";
+  cout << "\nView/Cancel ticket booking\n";
 }
 
-// Main
-//Basically there is the terminal accept w and s to move up / down then make the arrow move 
-
-//selection just the position of the arrow  right now 
-
 int main() {
+  string menu[] = {
+    "Add concert",
+    "View concert",
+    "Search concert",
+    "Update concert",
+    "Cancel concert",
+    "Book ticket",
+    "View/Cancel ticket booking",
+    "Exit",
+  };
 
-    string menu[] = {
-        "Add concert",
-        "View concert",
-        "Search concert",
-        "Update concert",
-        "Cancel concert",
-        "Book ticket",
-        "View/Cancel ticket booking",
-        "Exit"
-    };
+  const int menuOptionsNum = sizeof(menu) / sizeof(menu[0]);
+  int choice = 0;
+  char input;
 
-    const int total = 8;
+  while (true) {
+    cout << "\033[2J\033[H"; // Clear terminal + moves cursor to top left (R1, C1)
 
-    int selected = 0;
-    char input;
+    cout << "-----------------------------------\n";
+    cout << "\tCONCERT TICKET MENU\n";
+    cout << "-----------------------------------\n";
 
-    while (true) {
-
-        // Clear terminal
-        cout << "\033[2J\033[H";
-
-        cout << "-----------------------------------\n";
-        cout << "\tCONCERT TICKET MENU\n";
-        cout << "-----------------------------------\n\n";
-
-        // Loop throught all the menu item and display them
-        for (int i = 0; i < total; i++) {
-            //coool little arrow
-            if (i == selected) {
-
-                cout << "\033[32m"; // Green start here
-
-                cout << "-> " << i + 1 << ". " << menu[i];
-
-                cout << "\033[0m" << endl; // Reset color back to normal
-
-            } else {
-
-                cout << "  " << i + 1 << ". " << menu[i] << endl;
-
-            }
-        }
-
-        cout << "\nW/S = Up/Down | E = Confirm | Q = Quit\n";
-        cout << "Input: " << flush;
-
-        if (!(cin >> input)) {
-            break;
-        }
-
-        // Move up
-        if (input == 'w' || input == 'W') {
-
-            selected = (selected - 1 + total) % total;
-
-        }
-
-        // Move down
-        else if (input == 's' || input == 'S') {
-
-            selected = (selected + 1) % total;
-
-        }
-
-        // Confirm selection 
-        else if (input == 'e' || input == 'E') {
-
-            // Clear terminal
-            cout << "\033[2J\033[H";
-
-            switch (selected) {
-
-                case 0:
-                    addConcertMenu();
-                    break;
-
-                case 1:
-                    viewConcertMenu();
-                    break;
-
-                case 2:
-                    searchConcertMenu();
-                    break;
-
-                case 3:
-                    updateConcertMenu();
-                    break;
-
-                case 4:
-                    cancelConcertMenu();
-                    break;
-
-                case 5:
-                    bookTicketMenu();
-                    break;
-
-                case 6:
-                    viewTicketMenu();
-                    break;
-
-                case 7:
-                    cout << "\n\nExiting program...\n";
-                    return 0;
-            }
-            //return to menu
-            cout << "\nPress Enter to return to menu...";
-
-            cin.ignore(10000, '\n');
-            cin.get();
-        }
-
-        // Quit press q 
-        else if (input == 'q' || input == 'Q') {
-
-            cout << "\nExiting program...\n";
-            break;
-
-        }
+    for (int i = 0; i < menuOptionsNum; i++) {
+      if (i == choice) {
+        // Selected row
+        cout << "\033[32m"; // Green color text
+        cout << "-> " << i + 1 << ") " << menu[i];
+        cout << "\033[0m" << '\n'; // Reset color back to normal
+      } else {
+        // Unselected row
+        cout << "   " << i + 1 << ") " << menu[i] << '\n';
+      }
     }
 
-    return 0;
+    cout << "\nW/S = Up/Down | E = Confirm | Q = Quit\n";
+    cout << "Input: " << flush;
+
+    if (!(cin >> input)) break;
+
+    if (input == 'w' || input == 'W') { // "W" to move up
+      choice = (choice - 1 + menuOptionsNum) % menuOptionsNum;
+
+    } else if (input == 's' || input == 'S') { // "S" to move down
+      choice = (choice + 1) % menuOptionsNum;
+
+    } else if (input == 'e' || input == 'E') { // "E" confirm selection
+      // Clear terminal
+      cout << "\033[2J\033[H";
+
+      switch (choice) {
+        case 0: addConcertMenu(); break;
+        case 1: viewConcertMenu(); break;
+        case 2: searchConcertMenu(); break;
+        case 3: updateConcertMenu(); break;
+        case 4: cancelConcertMenu(); break;
+        case 5: bookTicketMenu(); break;
+        case 6: viewTicketMenu(); break;
+        case 7: cout << "\n\nExiting program...\n"; return 0;
+      }
+
+      // Return to menu
+      cout << "\nPress Enter to return to menu...";
+      cin.ignore(10000, '\n');
+      cin.get();
+
+    } else if (input == 'q' || input == 'Q') { // "Q" to quit
+      cout << "\nExiting program...";
+      break;
+    }
+  }
 }

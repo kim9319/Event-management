@@ -1,0 +1,34 @@
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Indentation & Spacing
+IndentWidth: 2
+TabWidth: 2
+UseTab: Never
+AccessModifierOffset: 0
+IndentAccessModifiers: true
+IndentCaseLabels: true
+ContinuationIndentWidth: 2
+AlignAfterOpenBracket: BlockIndent
+ColumnLimit: 100
+
+# Braces & Single-Line Blocks
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: None
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: true
+AllowShortLoopsOnASingleLine: false
+
+# Arrays & Object Initializers
+Cpp11BracedListStyle: true
+SpaceBeforeCpp11BracedList: false
+BinPackArguments: false
+
+# Pointers, References & Operators
+PointerAlignment: Left
+ReferenceAlignment: Right
+SpaceBeforeParens: ControlStatements
+
+# Includes & Line Breaks
+SortIncludes: CaseSensitive
+MaxEmptyLinesToKeep: 1
