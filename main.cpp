@@ -136,6 +136,13 @@ void pressEnterToReturn() {
   return;
 }
 
+string toLowerStr(string s) {
+  for (int i = 0; i < s.length(); i++) {
+    s[i] = tolower(s[i]);
+  }
+  return s;
+}
+
 // Validation functions
 int getValidatedInt(string prompt, int min = -1, int max = -1) {
   int input;
@@ -353,7 +360,14 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
   cout << "\nConcert added successfully!\n";
 }
 
-void viewConcertMenu(Concert* concertsPtr, int &totalConcerts) {
+void printSearchResult(Concert c) {
+  int seatsLeft = c.getCapacity() - c.getTicketsSold();
+  float VIPPrice = c.getBasePrice() * c.getVIPRate();
+  cout << "ID: " << c.getId() << " | " << c.getTitle() << " by " << c.getArtist() << " (" << c.getDate() << ")" << " | Seats Left: " << seatsLeft
+       << "/" << c.getCapacity() << " | Base Price: RM" << c.getBasePrice() << " | VIP Price: RM" << VIPPrice << '\n';
+}
+
+void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
   cout << "=== View Concert Menu ===\n";
 
   if (totalConcerts == 0) {
@@ -365,6 +379,7 @@ void viewConcertMenu(Concert* concertsPtr, int &totalConcerts) {
     int seatsLeft = concertsPtr[i].getCapacity() - concertsPtr[i].getTicketsSold();
     cout << i + 1 << ") " << concertsPtr[i].getTitle() << " [" << seatsLeft << " / " << concertsPtr[i].getCapacity() << " seats left]\n";
   }
+  cout << "0) Back to Main Menu\n";
 
   int choice = getValidatedInt("Select a concert to display: ", 0, totalConcerts);
   if (choice == 0) return;
@@ -385,8 +400,76 @@ void viewConcertMenu(Concert* concertsPtr, int &totalConcerts) {
   pressEnterToReturn();
 }
 
-void searchConcertMenu() {
+void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
   cout << "=== Search Concert Menu ===\n";
+
+  if (totalConcerts == 0) {
+    cout << "No concerts available.\n";
+    pressEnterToReturn();
+  }
+
+  cout << "1) Search by concert ID\n";
+  cout << "2) Search by concert name\n";
+  cout << "3) Search by artist name\n";
+  cout << "4) Search by concert date\n";
+  cout << "0) Back to Main Menu\n";
+
+  int choice = getValidatedInt("Enter your choice: ", 0, 4);
+  if (choice == 0) return;
+
+  bool found = false;
+
+  if (choice == 1) {
+    // Search by concert ID
+    int concertId = getValidatedInt("Enter concert ID: ", 1);
+
+    for (int i = 0; i < totalConcerts; i++) {
+      if (concertsPtr[i].getId() == concertId) {
+        printSearchResult(concertsPtr[i]);
+        found = true;
+        break;
+      }
+    }
+
+  } else if (choice == 2) {
+    // Search by concert name
+    string keyword = toLowerStr(getValidatedString("Enter concert name: "));
+
+    for (int i = 0; i < totalConcerts; i++) {
+      if (toLowerStr(concertsPtr[i].getTitle()).find(keyword) != string::npos) {
+        printSearchResult(concertsPtr[i]);
+        found = true;
+      }
+    }
+
+  } else if (choice == 3) {
+    // Search by artist name
+    string keyword = toLowerStr(getValidatedString("Enter artist name: "));
+
+    for (int i = 0; i < totalConcerts; i++) {
+      if (toLowerStr(concertsPtr[i].getArtist()).find(keyword) != string::npos) {
+        printSearchResult(concertsPtr[i]);
+        found = true;
+      }
+    }
+
+  } else if (choice == 4) {
+    // Search by concert date
+    string targetDate = getValidatedDate("Enter concert date: ");
+
+    for (int i = 0; i < totalConcerts; i++) {
+      if (concertsPtr[i].getDate() == targetDate) {
+        printSearchResult(concertsPtr[i]);
+        found = true;
+      }
+    }
+  }
+
+  if (!found) {
+    cout << "\nNo matching concert found.\n";
+  }
+
+  pressEnterToReturn();
 }
 
 void updateConcertMenu() {
@@ -460,7 +543,7 @@ int main() {
       switch (choice) {
         case 0: addConcertMenu(concertsPtr, totalConcerts); break;
         case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
-        case 2: searchConcertMenu(); break;
+        case 2: searchConcertMenu(concertsPtr, totalConcerts); break;
         case 3: updateConcertMenu(); break;
         case 4: cancelConcertMenu(); break;
         case 5: bookTicketMenu(); break;
