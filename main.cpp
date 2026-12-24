@@ -438,7 +438,6 @@ void searchConcertMenu(Concert* concertsPtr, int &totalConcerts) {
     
     if (matchCount == 0) {
       cout << "No matching concerts found.\n";
-      cout << "Type 0 to exit"<<endl;
       delete[] matches;
       
       continue;;
