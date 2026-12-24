@@ -35,21 +35,17 @@ class Concert {
 
   public:
     // Default constructor with initialization list
-    Concert()
-        : id(0), title(""), artist(""), date(""), capacity(0), ticketsSold(0), basePrice(0.0),
-          VIPRate(1.5) {
+    Concert() : id(0), title(""), artist(""), date(""), capacity(0), ticketsSold(0), basePrice(0.0), VIPRate(1.5) {
     }
 
     // Parameterized constructor
-    Concert(
-      int id, string title, string artist, string date, int capacity, float basePrice, float VIPRate
-    ) {
+    Concert(int id, string title, string artist, string date, int capacity, int ticketsSold, float basePrice, float VIPRate) {
       this->id = id;
       this->title = title;
       this->artist = artist;
       this->date = date;
       this->capacity = capacity;
-      ticketsSold = 0;
+      this->ticketsSold = ticketsSold;
       this->basePrice = basePrice;
       this->VIPRate = VIPRate;
     }
@@ -131,6 +127,13 @@ void clearScreen() {
 #else
   system("clear");
 #endif
+}
+
+void pressEnterToReturn() {
+  cout << "\nPress enter to return...";
+  string str;
+  getline(cin, str);
+  return;
 }
 
 // Validation functions
@@ -288,7 +291,7 @@ Concert* loadConcertsData(int totalConcerts) {
     getline(concertsFile, line);
 
     stringstream ss(line);
-    string idStr, titleStr, artistStr, dateStr, capacityStr, ticketsSoldStr, basePriceStr;
+    string idStr, titleStr, artistStr, dateStr, capacityStr, ticketsSoldStr, basePriceStr, VIPRateStr;
 
     getline(ss, idStr, ',');
     getline(ss, titleStr, ',');
@@ -297,16 +300,9 @@ Concert* loadConcertsData(int totalConcerts) {
     getline(ss, capacityStr, ',');
     getline(ss, ticketsSoldStr, ',');
     getline(ss, basePriceStr, ',');
+    getline(ss, VIPRateStr, ',');
 
-    ptr[i] = Concert(
-      stoi(idStr),
-      titleStr,
-      artistStr,
-      dateStr,
-      stoi(capacityStr),
-      stoi(ticketsSoldStr),
-      stof(basePriceStr)
-    );
+    ptr[i] = Concert(stoi(idStr), titleStr, artistStr, dateStr, stoi(capacityStr), stoi(ticketsSoldStr), stof(basePriceStr), stof(VIPRateStr));
   }
 
   return ptr;
@@ -316,15 +312,13 @@ void saveConcerts(Concert &concert) {
   // Append a new concert
   ofstream concertsFile("concerts.csv", ios::app);
   if (concertsFile.is_open()) {
-    concertsFile << concert.getId() << ',' << concert.getTitle() << ',' << concert.getArtist()
-                 << ',' << concert.getDate() << ',' << concert.getCapacity() << ','
-                 << concert.getTicketsSold() << ',' << concert.getBasePrice() << ','
-                 << concert.getVIPRate() << '\n';
+    concertsFile << concert.getId() << ',' << concert.getTitle() << ',' << concert.getArtist() << ',' << concert.getDate() << ','
+                 << concert.getCapacity() << ',' << concert.getTicketsSold() << ',' << concert.getBasePrice() << ',' << concert.getVIPRate() << '\n';
   }
 }
 
 // Menu functions
-void addConcertMenu(Concert* concertsPtr, int &totalConcerts) {
+void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
   cout << "=== Add Concert Menu ===\n";
 
   int nextId = 1;
@@ -343,7 +337,7 @@ void addConcertMenu(Concert* concertsPtr, int &totalConcerts) {
   float basePrice = getValidatedFloat("Enter base price: RM", 0.0);
   float VIPRate = getValidatedFloat("Enter VIP ticket rate multiplier (e.g. 1.5): ", 1.0);
 
-  Concert newConcert(nextId, title, artist, date, capacity, basePrice, VIPRate);
+  Concert newConcert(nextId, title, artist, date, capacity, 0, basePrice, VIPRate);
 
   Concert* newPtr = new Concert[totalConcerts + 1];
   for (int i = 0; i < totalConcerts; i++) {
@@ -359,8 +353,36 @@ void addConcertMenu(Concert* concertsPtr, int &totalConcerts) {
   cout << "\nConcert added successfully!\n";
 }
 
-void viewConcertMenu() {
+void viewConcertMenu(Concert* concertsPtr, int &totalConcerts) {
   cout << "=== View Concert Menu ===\n";
+
+  if (totalConcerts == 0) {
+    cout << "No concerts available.\n";
+    pressEnterToReturn();
+  }
+
+  for (int i = 0; i < totalConcerts; i++) {
+    int seatsLeft = concertsPtr[i].getCapacity() - concertsPtr[i].getTicketsSold();
+    cout << i + 1 << ") " << concertsPtr[i].getTitle() << " [" << seatsLeft << " / " << concertsPtr[i].getCapacity() << " seats left]\n";
+  }
+
+  int choice = getValidatedInt("Select a concert to display: ", 0, totalConcerts);
+  if (choice == 0) return;
+
+  int idx = choice - 1;
+  int seatsLeft = concertsPtr[idx].getCapacity() - concertsPtr[idx].getTicketsSold();
+  float VIPPrice = concertsPtr[idx].getBasePrice() * concertsPtr[idx].getVIPRate();
+
+  clearScreen();
+  cout << "==============================\n";
+  cout << '\t' << concertsPtr[idx].getTitle() << '\n';
+  cout << "==============================\n";
+  cout << "Artist\t\t : " << concertsPtr[idx].getArtist() << '\n';
+  cout << "Date\t\t : " << concertsPtr[idx].getDate() << '\n';
+  cout << "Seats Left\t : " << seatsLeft << " / " << concertsPtr[idx].getCapacity() << '\n';
+  cout << "Standard ticket\t : RM" << concertsPtr[idx].getBasePrice() << '\n';
+  cout << "VIP ticket (" << concertsPtr[idx].getVIPRate() << "x): RM" << VIPPrice << '\n';
+  pressEnterToReturn();
 }
 
 void searchConcertMenu() {
@@ -437,7 +459,7 @@ int main() {
       clearScreen();
       switch (choice) {
         case 0: addConcertMenu(concertsPtr, totalConcerts); break;
-        case 1: viewConcertMenu(); break;
+        case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
         case 2: searchConcertMenu(); break;
         case 3: updateConcertMenu(); break;
         case 4: cancelConcertMenu(); break;
@@ -453,7 +475,7 @@ int main() {
 
     } else { // Invalid input
       clearScreen();
-      cout << "Invalid input. Please try again.";
+      cout << "Invalid input. Please try again.\n\n";
       continue;
     }
   }
