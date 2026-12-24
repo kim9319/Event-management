@@ -2,7 +2,7 @@
 Requirements (at least):
 1) 1 Base class -> Concert, Ticket
 2) 2 Derived class -> StandardTicket, VIPTicket
-3) 1 object, 1 array of objects -> 
+3) 1 object, 1 array of objects ->
 4) 1 default constructor, 1 parameterized constructor, 1 copy constructor
 5) 1 destructor
 6) 1 friend function/1 friend class
@@ -31,25 +31,53 @@ class Concert {
   private:
     int id, capacity, ticketsSold;
     string title, artist, date;
-    float basePrice;
+    float basePrice, VIPRate;
 
   public:
     // Default constructor with initialization list
-    Concert() : id(0), title(""), artist(""), date(""), capacity(0), ticketsSold(0), basePrice(0) {
+    Concert()
+        : id(0), title(""), artist(""), date(""), capacity(0), ticketsSold(0), basePrice(0.0),
+          VIPRate(1.5) {
     }
 
     // Parameterized constructor
     Concert(
-      int id, string title, string artist, string date, int capacity, int ticketsSold,
-      float basePrice
+      int id, string title, string artist, string date, int capacity, float basePrice, float VIPRate
     ) {
       this->id = id;
       this->title = title;
       this->artist = artist;
       this->date = date;
       this->capacity = capacity;
-      this->ticketsSold = ticketsSold;
+      ticketsSold = 0;
       this->basePrice = basePrice;
+      this->VIPRate = VIPRate;
+    }
+
+    // Getters
+    int getId() {
+      return id;
+    }
+    string getTitle() {
+      return title;
+    }
+    string getArtist() {
+      return artist;
+    }
+    string getDate() {
+      return date;
+    }
+    int getCapacity() {
+      return capacity;
+    }
+    int getTicketsSold() {
+      return ticketsSold;
+    }
+    float getBasePrice() {
+      return basePrice;
+    }
+    float getVIPRate() {
+      return VIPRate;
     }
 };
 
@@ -58,32 +86,205 @@ class Ticket {
     int ticketId, concertId;
     string buyerName;
     float basePrice;
+
+  public:
+    // Constructors
+    Ticket() : ticketId(0), concertId(0), buyerName(""), basePrice(0.0) {
+    }
+
+    Ticket(int ticketId, int concertId, string buyerName, float basePrice)
+        : ticketId(ticketId), concertId(concertId), buyerName(buyerName), basePrice(basePrice) {
+    }
+
+    // Getters
+    int getTicketId() {
+      return ticketId;
+    }
+    int getConcertId() {
+      return concertId;
+    }
+    string getBuyerName() {
+      return buyerName;
+    }
+    float getBasePrice() {
+      return basePrice;
+    }
 };
 
 class StandardTicket : public Ticket {};
 
-class VIPTicket : public Ticket {};
+class VIPTicket : public Ticket {
+  private:
+    float VIPRate, VIPPrice;
 
-Concert* loadConcertsData() {
-  int totalLines = 0;
+  public:
+    VIPTicket(int ticketId, int concertId, string buyerName, float basePrice, float VIPRate)
+        : Ticket(ticketId, concertId, buyerName, basePrice), VIPRate(VIPRate) {
+      VIPPrice = basePrice * VIPPrice;
+    }
+};
+
+// Utils / Helper functions
+void clearScreen() {
+#ifdef _WIN32
+  system("cls");
+#else
+  system("clear");
+#endif
+}
+
+// Validation functions
+int getValidatedInt(string prompt, int min = -1, int max = -1) {
+  int input;
+
+  while (true) {
+    cout << prompt;
+    if (!(cin >> input)) {
+      cin.clear();
+      cin.ignore(10000, '\n');
+      cout << "Invalid input. Please enter a whole number.\n";
+      continue;
+    }
+    cin.ignore(10000, '\n');
+
+    // If there's range
+    if (min != -1 && input < min) {
+      cout << "Input must be at least " << min << ".\n";
+    } else if (max != -1 && input > max) {
+      cout << "Input must be at most " << max << ".\n";
+    } else {
+      return input;
+    }
+  }
+}
+
+float getValidatedFloat(string prompt, int min = -1.0, int max = -1.0) {
+  float input;
+
+  while (true) {
+    cout << prompt;
+    if (!(cin >> input)) {
+      cin.clear();
+      cin.ignore(10000, '\n');
+      cout << "Invalid input. Please enter a number.\n";
+      continue;
+    }
+    cin.ignore(10000, '\n');
+
+    // If there's range
+    if (min != -1.0 && input < min) {
+      cout << "Input must be at least " << min << ".\n";
+    } else if (max != -1.0 && input > max) {
+      cout << "Input must be at most " << max << ".\n";
+    } else {
+      return input;
+    }
+  }
+}
+
+string getValidatedString(string prompt) {
+  string input;
+
+  while (true) {
+    cout << prompt;
+    getline(cin, input);
+
+    if (input.empty()) {
+      cout << "Input cannot be empty. Please try again.\n";
+    } else if (input.find(',') != string::npos) {
+      cout << "Commas (,) are not allowed (used for CSV formatting). Please try again.\n";
+    } else {
+      return input;
+    }
+  }
+}
+
+string getValidatedDate(string prompt) {
+  string input;
+
+  while (true) {
+    cout << prompt;
+    getline(cin, input);
+
+    // Check exact lenght and dash positions (YYYY-MM-DD)
+    if (input.length() != 10 || input[4] != '-' || input[7] != '-') {
+      cout << "Invalid format. Please use YYYY-MM-DD (e.g. 2026-06-22).\n";
+      continue;
+    }
+
+    // Check all other char are digits
+    bool allDigits = true;
+    for (int i = 0; i < 10; i++) {
+      if (i == 4 || i == 7) continue; // dashes
+      if (!isdigit(input[i])) {
+        allDigits = false;
+        break;
+      }
+    }
+    if (!allDigits) {
+      cout << "Invalid date. Year, month and day must be numbers.\n";
+      continue;
+    }
+
+    // Get year, month & day
+    int year = stoi(input.substr(0, 4));
+    int month = stoi(input.substr(5, 2));
+    int day = stoi(input.substr(8, 2));
+
+    if (year < 1900 || year > 2100) {
+      cout << "Invalid year. Please enter a year between 1900 and 2100.\n";
+      continue;
+    }
+    if (month < 1 || month > 12) {
+      cout << "Invalid month. Please enter a month between 01 and 12.\n";
+      continue;
+    }
+
+    int daysInMonth[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    bool isLeap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    if (isLeap) daysInMonth[2] = 29;
+
+    if (day < 1 || day > daysInMonth[month]) {
+      cout << "Invalid day for the selected month.\n";
+      continue;
+    }
+
+    // After checking
+    return input;
+  }
+}
+
+// Load and save data functions
+int getTotalConcerts() {
+  int totalConcerts = 0;
   string line = "";
 
   ifstream concertsFile("concerts.csv");
   if (!concertsFile.is_open()) {
-    totalLines = 0;
-    return nullptr;
+    return 0;
   }
 
   while (getline(concertsFile, line)) {
     if (!line.empty()) {
-      totalLines++;
+      totalConcerts++;
     }
   }
 
-  if (totalLines == 0) return;
+  return totalConcerts;
+}
 
-  Concert* ptr = new Concert[totalLines];
-  for (int i = 0; i < totalLines; i++) {
+Concert* loadConcertsData(int totalConcerts) {
+  if (totalConcerts == 0) return nullptr;
+
+  ifstream concertsFile("concerts.csv");
+  if (!concertsFile.is_open()) {
+    return nullptr;
+  }
+
+  Concert* ptr = new Concert[totalConcerts];
+  string line = "";
+
+  for (int i = 0; i < totalConcerts; i++) {
     getline(concertsFile, line);
 
     stringstream ss(line);
@@ -111,35 +312,71 @@ Concert* loadConcertsData() {
   return ptr;
 }
 
-void saveConcerts() {
+void saveConcerts(Concert &concert) {
+  // Append a new concert
+  ofstream concertsFile("concerts.csv", ios::app);
+  if (concertsFile.is_open()) {
+    concertsFile << concert.getId() << ',' << concert.getTitle() << ',' << concert.getArtist()
+                 << ',' << concert.getDate() << ',' << concert.getCapacity() << ','
+                 << concert.getTicketsSold() << ',' << concert.getBasePrice() << ','
+                 << concert.getVIPRate() << '\n';
+  }
 }
 
 // Menu functions
-void addConcertMenu() {
-  cout << "\nAdd concert\n";
+void addConcertMenu(Concert* concertsPtr, int &totalConcerts) {
+  cout << "=== Add Concert Menu ===\n";
+
+  int nextId = 1;
+  for (int i = 0; i < totalConcerts; i++) {
+    if (concertsPtr[i].getId() >= nextId) {
+      nextId = concertsPtr[i].getId() + 1;
+    }
+  }
+
+  cin.ignore(10000, '\n');
+
+  string title = getValidatedString("Enter concert title: ");
+  string artist = getValidatedString("Enter artist name: ");
+  string date = getValidatedDate("Enter data (YYYY-MM-DD): ");
+  int capacity = getValidatedInt("Enter capacity: ", 0);
+  float basePrice = getValidatedFloat("Enter base price: RM", 0.0);
+  float VIPRate = getValidatedFloat("Enter VIP ticket rate multiplier (e.g. 1.5): ", 1.0);
+
+  Concert newConcert(nextId, title, artist, date, capacity, basePrice, VIPRate);
+
+  Concert* newPtr = new Concert[totalConcerts + 1];
+  for (int i = 0; i < totalConcerts; i++) {
+    newPtr[i] = concertsPtr[i];
+  }
+  newPtr[totalConcerts] = newConcert;
+
+  delete[] concertsPtr;
+  concertsPtr = newPtr;
+  totalConcerts++;
+
+  saveConcerts(newConcert);
+  cout << "\nConcert added successfully!\n";
 }
 
 void viewConcertMenu() {
-  cout << "\nView concert\n";
+  cout << "=== View Concert Menu ===\n";
 }
 
 void searchConcertMenu() {
-  cout << "\nSearch concert\n";
+  cout << "=== Search Concert Menu ===\n";
 }
 
 void updateConcertMenu() {
-  cout << "\nUpdate concert\n";
+  cout << "=== Update Concert Menu ===\n";
 }
 
 void cancelConcertMenu() {
-  cout << "\nCancel concert\n";
+  cout << "=== Cancel Concert Menu ===\n";
 }
 
 void bookTicketMenu() {
   cout << "\nBook ticket\n";
-  int ticket;
-  cout << "\nEnter your selected ticket: ";
-  cin >> ticket;
 }
 
 void viewTicketMenu() {
@@ -147,7 +384,8 @@ void viewTicketMenu() {
 }
 
 int main() {
-  Concert* concertsPtr = loadConcertsData();
+  int totalConcerts = getTotalConcerts();
+  Concert* concertsPtr = loadConcertsData(totalConcerts);
 
   string menuOpts[] = {
     "Add concert",
@@ -163,10 +401,9 @@ int main() {
   const int menuOptsNum = sizeof(menuOpts) / sizeof(menuOpts[0]);
   int choice = 0;
   char input;
+  bool isRunning = true;
 
-  while (true) {
-    cout << "\033[2J\033[H"; // Clear terminal + moves cursor to top left (R1, C1)
-
+  while (isRunning) {
     cout << "-----------------------------------\n";
     cout << "\tCONCERT TICKET MENU\n";
     cout << "-----------------------------------\n";
@@ -185,46 +422,46 @@ int main() {
     }
 
     cout << "\nW/S = Up/Down | E = Confirm | Q = Quit\n";
-    cout << "Input: " << flush;
-
-    if (!(cin >> input)) break;
+    cout << "Input: ";
+    cin >> input;
 
     if (input == 'w' || input == 'W') { // "W" to move up
       choice = (choice - 1 + menuOptsNum) % menuOptsNum;
+      clearScreen();
 
     } else if (input == 's' || input == 'S') { // "S" to move down
       choice = (choice + 1) % menuOptsNum;
+      clearScreen();
 
     } else if (input == 'e' || input == 'E') { // "E" confirm selection
-      // Clear terminal
-      cout << "\033[2J\033[H";
-
+      clearScreen();
       switch (choice) {
-        case 0: addConcertMenu(); break;
+        case 0: addConcertMenu(concertsPtr, totalConcerts); break;
         case 1: viewConcertMenu(); break;
         case 2: searchConcertMenu(); break;
         case 3: updateConcertMenu(); break;
         case 4: cancelConcertMenu(); break;
         case 5: bookTicketMenu(); break;
         case 6: viewTicketMenu(); break;
-        case 7: {
-          cout << "\n\nExiting program...\n";
-          delete[] concertsPtr;
-          concertsPtr = nullptr;
-          return 0;
-        }
+        case 7: isRunning = false; break; // Quit
       }
-
-      // Return to menu
-      cout << "\nPress Enter to return to menu...";
-      cin.ignore(10000, '\n');
-      cin.get();
+      clearScreen();
 
     } else if (input == 'q' || input == 'Q') { // "Q" to quit
-      cout << "\nExiting program...";
-      delete[] concertsPtr;
-      concertsPtr = nullptr;
+      isRunning = false;
       break;
+
+    } else { // Invalid input
+      clearScreen();
+      cout << "Invalid input. Please try again.";
+      continue;
     }
   }
+
+  // Exiting program
+  clearScreen();
+  cout << "Exiting program...\n";
+  cout << "Thanks for using our app :)\n\n";
+  delete[] concertsPtr;
+  concertsPtr = nullptr;
 }
