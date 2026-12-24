@@ -1,12 +1,7 @@
 #include <iostream>
 #include <string>
-#include <algorithm>
-#include <array>
 #include <cmath>
-#include <vector>
-#include <thread>
-#include <chrono>
-
+#include <iomanip>
 
 using namespace std;
 
@@ -22,14 +17,17 @@ namespace tui {
   inline const char* hideCur() { return "\033[?25l"; }
   inline const char* showCur() { return "\033[?25h"; }
 
+  // Busy-wait delay
   inline void sleepMs(int ms) {
-    this_thread::sleep_for(chrono::milliseconds(ms));
+    volatile long long spins = static_cast<long long>(ms) * 250000LL;
+    for (long long i = 0; i < spins; ++i) {
+    }
   }
 
   // Horizontal RGB lerp across a line
   string gradientLine(const string& line,
-                      array<int, 3> startRgb,
-                      array<int, 3> endRgb) {
+                      const int startRgb[3],
+                      const int endRgb[3]) {
     string out;
     const size_t n = line.size();
     for (size_t i = 0; i < n; ++i) {
@@ -45,7 +43,7 @@ namespace tui {
   }
 
   void showIntroScreen() {
-    const vector<string> banner = {
+    const string banner[5] = {
       "  ____  ___  _   _  ____ _____ ____ _____ ",
       " / ___|/ _ \\| \\ | |/ ___| ____|  _ \\_   _|",
       "| |   | | | |  \\| | |   |  _| | |_) || |  ",
@@ -56,17 +54,17 @@ namespace tui {
     // Subtle animated gradient shift (blue -> purple -> rose)
     for (int frame = 0; frame < 14; ++frame) {
       float shift = 0.5f + 0.5f * sin(frame * 0.35f);
-      array<int, 3> left  = {72, 145, 255};
-      array<int, 3> right = {
+      const int left[3] = {72, 145, 255};
+      const int right[3] = {
         static_cast<int>(185 + shift * 55),
         static_cast<int>(110 - shift * 20),
         static_cast<int>(190 - shift * 30)
       };
 
       cout << clear() << "\n";
-      cout << rgb(130, 140, 175) << "  Concert & Ticket CLI  |  ANSI TUI\n\n" << reset();
-      for (const auto& row : banner) {
-        cout << bold() << gradientLine(row, left, right) << "\n";
+      cout << rgb(130, 140, 175) << "  Concert & Ticket CLI  " << reset();
+      for (int r = 0; r < 5; ++r) {
+        cout << bold() << gradientLine(banner[r], left, right) << "\n";
       }
       cout << "\n" << dim() << "  Initializing UI frame buffer..." << reset() << flush;
       sleepMs(90);
@@ -77,7 +75,11 @@ namespace tui {
     const char spinner[] = {'|', '/', '-', '\\'};
     const int steps = 20;
     const int barWidth = 28;
-    const int frameDelay = max(20, durationMs / steps);
+    int frameDelay = durationMs / steps;
+    if (frameDelay < 20) frameDelay = 20;
+
+    const int gradStart[3] = {90, 170, 255};
+    const int gradEnd[3]   = {225, 115, 160};
 
     cout << clear() << "\n\n";
     cout << rgb(120, 130, 165) << "  STATUS  " << reset() << label << "\n\n";
@@ -89,12 +91,12 @@ namespace tui {
       cout << "\r  " << rgb(110, 210, 165) << spinner[i % 4] << reset() << " [";
       for (int c = 0; c < barWidth; ++c) {
         if (c < filled) {
-          cout << gradientLine("#", {90, 170, 255}, {225, 115, 160});
+          cout << gradientLine("#", gradStart, gradEnd);
         } else {
           cout << rgb(70, 76, 98) << "-" << reset();
         }
       }
-      cout << "] " << static_cast<int>(pct * 100) << "%" << flush;
+      cout << "] " << setw(3) << static_cast<int>(pct * 100) << "%" << flush;
       sleepMs(frameDelay);
     }
     cout << "\n";
@@ -159,7 +161,6 @@ void bookTicketMenu() {
   cout << "\nBook ticket\n";
   int ticket;
   cout << "\nEnter your selected ticket: ";
-  cin >> ticket;
   if (!(cin >> ticket)) {
       cin.clear();
       cin.ignore(10000, '\n');
@@ -175,7 +176,7 @@ void viewTicketMenu() {
 }
 
 int main() {
-  const vector<string> menu = {
+  const string menu[] = {
     "Add concert",
     "View concert",
     "Search concert",
@@ -185,7 +186,10 @@ int main() {
     "View/Cancel ticket booking",
     "Exit",
   };
+  const int menuCount = sizeof(menu) / sizeof(menu[0]);
 
+  const int menuGradStart[3] = {90, 170, 255};
+  const int menuGradEnd[3]   = {225, 115, 160};
 
   int choice = 0;
   char input;
@@ -198,12 +202,12 @@ int main() {
   while (true) {
       cout << tui::clear() << "\n";
       cout << tui::bold()
-           << tui::gradientLine("  CONCERT TICKET MANAGER", {90, 170, 255}, {225, 115, 160})
+           << tui::gradientLine("  CONCERT TICKET MANAGER", menuGradStart, menuGradEnd)
            << "\n";
       cout << tui::dim() << "  OOP Classes: Concert | Ticket | StandardTicket | VIPTicket\n\n" << tui::reset();
 
-      for (size_t i = 0; i < menu.size(); ++i) {
-        if (static_cast<int>(i) == choice) {
+      for (int i = 0; i < menuCount; ++i) {
+        if (i == choice) {
           cout << tui::bold() << tui::rgb(110, 225, 165)
                << "  > " << (i + 1) << ") " << menu[i] << tui::reset() << "\n";
         } else {
@@ -217,9 +221,9 @@ int main() {
     if (!(cin >> input)) break;
 
     if (input == 'w' || input == 'W') {
-          choice = (choice - 1 + static_cast<int>(menu.size())) % static_cast<int>(menu.size());
+          choice = (choice - 1 + menuCount) % menuCount;
         } else if (input == 's' || input == 'S') {
-          choice = (choice + 1) % static_cast<int>(menu.size());
+          choice = (choice + 1) % menuCount;
         } else if (input == 'e' || input == 'E') {
           cout << tui::clear();
           switch (choice) {
