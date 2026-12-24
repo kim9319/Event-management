@@ -353,6 +353,22 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
   cout << "\nConcert added successfully!\n";
 }
 
+void displayConcertDetails(Concert* concert) {
+  int seatsLeft = concert->getCapacity() - concert->getTicketsSold();
+  float VIPPrice = concert->getBasePrice() * concert->getVIPRate();
+
+  clearScreen();
+  cout << "==============================\n";
+  cout << '\t' << concert->getTitle() << '\n';
+  cout << "==============================\n";
+  cout << "ID\t\t : " << concert->getId() << '\n';
+  cout << "Artist\t\t : " << concert->getArtist() << '\n';
+  cout << "Date\t\t : " << concert->getDate() << '\n';
+  cout << "Seats Left\t : " << seatsLeft << " / " << concert->getCapacity() << '\n';
+  cout << "Standard ticket\t : RM" << concert->getBasePrice() << '\n';
+  cout << "VIP ticket (" << concert->getVIPRate() << "x): RM" << VIPPrice << '\n';
+}
+
 void viewConcertMenu(Concert* concertsPtr, int &totalConcerts) {
   cout << "=== View Concert Menu ===\n";
 
@@ -385,8 +401,59 @@ void viewConcertMenu(Concert* concertsPtr, int &totalConcerts) {
   pressEnterToReturn();
 }
 
-void searchConcertMenu() {
-  cout << "=== Search Concert Menu ===\n";
+void searchConcertMenu(Concert* concertsPtr, int &totalConcerts) {
+  cout << "=== Super Search Concert Menu  🔋===\n";
+  bool check_search = false;
+  std::cout << R"( ____  __    ___  ____ 
+( ___)/__\  / __)(_  _)
+ )__)/(__)\ \__ \  )(  
+(__)(__)(__)(___/ (__) )" << '\n';
+  // check if there is a total concert is exist or else error
+  if (totalConcerts == 0) {
+    cout << "No concert available.\n";
+    pressEnterToReturn();
+    return;
+  }
+  cin.ignore(10000, '\n');
+  do
+  {
+    /* code */
+    
+    cout << "Search by ID, artist, or title\n";
+    string searchforwhat = getValidatedString("Search here: ");
+    // needed a lower here (less important)
+    
+    int matchCount = 0;
+    int* matches = new int[totalConcerts];
+    
+    for (int i = 0; i < totalConcerts; i++) {
+      bool matchid = (searchforwhat == to_string(concertsPtr[i].getId()));
+      bool matchtitle = (searchforwhat == concertsPtr[i].getTitle());
+      bool matchartist = (searchforwhat == concertsPtr[i].getArtist());
+      if (matchartist || matchid || matchtitle) {
+        matches[matchCount++] = i;
+        check_search=true;
+      }
+    }
+    
+    if (matchCount == 0) {
+      cout << "No matching concerts found.\n";
+      cout << "Type 0 to exit"<<endl;
+      delete[] matches;
+      
+      continue;;
+    }
+    cout << "\nMatching concerts:\n";
+    for (int i = 0; i < matchCount; i++) {
+      Concert* concertdetails = &concertsPtr[matches[i]];
+      int seatsLeft = concertdetails->getCapacity() - concertdetails->getTicketsSold();
+      cout << i + 1 << ") [ID " << concertdetails->getId() << "] " << concertdetails->getTitle() << " - " << concertdetails->getArtist() << " [" << seatsLeft << " / " << concertdetails->getCapacity()<< " seats left]\n";
+    }
+    
+    delete[] matches;
+    
+  } while (!check_search);
+  pressEnterToReturn();
 }
 
 void updateConcertMenu() {
@@ -460,7 +527,7 @@ int main() {
       switch (choice) {
         case 0: addConcertMenu(concertsPtr, totalConcerts); break;
         case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
-        case 2: searchConcertMenu(); break;
+        case 2: searchConcertMenu(concertsPtr, totalConcerts); break;
         case 3: updateConcertMenu(); break;
         case 4: cancelConcertMenu(); break;
         case 5: bookTicketMenu(); break;
