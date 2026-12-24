@@ -32,3 +32,12 @@ SpaceBeforeParens: ControlStatements
 # Includes & Line Breaks
 SortIncludes: CaseSensitive
 MaxEmptyLinesToKeep: 1
+
+#connect to this path file
+CompileFlags:
+  Add:
+    - --target=x86_64-w64-mingw32
+    - -isystemC:/w64devkit/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++
+    - -isystemC:/w64devkit/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/x86_64-w64-mingw32
+    - -isystemC:/w64devkit/lib/gcc/x86_64-w64-mingw32/15.2.0/include/c++/backward
+    - -isystemC:/w64devkit/include
