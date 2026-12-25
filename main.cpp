@@ -157,7 +157,6 @@ void pressEnterToReturn() {
   cout << "\nPress enter to return...";
   string str;
   getline(cin, str);
-  return;
 }
 
 string toLowerStr(string s) {
@@ -192,7 +191,7 @@ int getValidatedInt(string prompt, int min = -1, int max = -1) {
   }
 }
 
-float getValidatedFloat(string prompt, int min = -1.0, int max = -1.0) {
+float getValidatedFloat(string prompt, float min = -1.0, float max = -1.0) {
   float input;
 
   while (true) {
@@ -212,6 +211,32 @@ float getValidatedFloat(string prompt, int min = -1.0, int max = -1.0) {
       cout << "Input must be at most " << max << ".\n";
     } else {
       return input;
+    }
+  }
+}
+
+char getValidatedChar(string prompt, string validChars = "") {
+  string input;
+
+  while (true) {
+    cout << prompt;
+    getline(cin, input);
+
+    if (input.empty()) {
+      cout << "Input cannot be empty. Please try again.\n";
+    } else if (input.length() != 1) {
+      cout << "Please enter a single character only.\n";
+    } else if (!validChars.empty() && toLowerStr(validChars).find(tolower(input[0])) == string::npos) {
+      cout << "Invalid choice. Please enter one of [";
+      for (int i = 0; i < validChars.length(); i++) {
+        cout << validChars[i];
+        if (i < validChars.length() - 1) {
+          cout << '/';
+        }
+      }
+      cout << "].\n";
+    } else {
+      return validChars.empty() ? input[0] : toupper(input[0]);
     }
   }
 }
@@ -371,9 +396,7 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
       nextId = concertsPtr[i].getId() + 1;
     }
   }
-
-  cin.ignore(10000, '\n');
-
+  
   string title = getValidatedString("Enter concert title: ");
   string artist = getValidatedString("Enter artist name: ");
   string date = getValidatedDate("Enter data (YYYY-MM-DD): ");
@@ -577,10 +600,64 @@ void updateConcertMenu(Concert* concertsPtr, int totalConcerts) {
   }
 }
 
-void cancelConcertMenu() {
+void cancelConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
   line();
   centerText("Cancel Concert Menu");
   line();
+
+  if (totalConcerts == 0) {
+    cout << "No concerts available.\n";
+    pressEnterToReturn();
+    return;
+  }
+
+  for (int i = 0; i < totalConcerts; i++) {
+    printConcertRow(concertsPtr[i]);
+  }
+  cout << "0) Back to Main Menu\n";
+
+  int choice = getValidatedInt("Select a concert to cancel: ", 0, totalConcerts);
+  if (choice == 0) return;
+
+  int idx = choice - 1;
+  displayConcertDetails(concertsPtr[idx]);
+
+  // Confirmation
+  char confirm = getValidatedChar("Are you sure you want to cancel this concert? (Y/N): ", "YN");
+
+  if (confirm == 'N') {
+    cout << "Cancellation aborted.\n";
+    pressEnterToReturn();
+    return;
+
+  } else if (confirm == 'Y') {
+    if (totalConcerts == 1) {
+      // 1 -> 0
+      delete[] concertsPtr;
+      concertsPtr = nullptr;
+      totalConcerts = 0;
+
+    } else {
+      // normal -> -1
+      Concert* newPtr = new Concert[totalConcerts - 1];
+      int newIdx = 0;
+      for (int i = 0; i < totalConcerts; i++) {
+        if (i != idx) {
+          newPtr[newIdx] = concertsPtr[i];
+          newIdx++;
+        }
+      }
+
+      delete[] concertsPtr;
+      concertsPtr = newPtr;
+      totalConcerts--;
+    }
+  }
+
+  saveAllConcerts(concertsPtr, totalConcerts);
+  cout << "\nConcert cancelled successfully!\n";
+  pressEnterToReturn();
+  return;
 }
 
 void bookTicketMenu() {
@@ -636,6 +713,7 @@ int main() {
     cout << "\nW/S = Up/Down | E = Confirm | Q = Quit\n";
     cout << "Input: ";
     cin >> input;
+    cin.ignore(10000, '\n');
 
     if (input == 'w' || input == 'W') { // "W" to move up
       choice = (choice - 1 + menuOptsNum) % menuOptsNum;
@@ -652,7 +730,7 @@ int main() {
         case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
         case 2: searchConcertMenu(concertsPtr, totalConcerts); break;
         case 3: updateConcertMenu(concertsPtr, totalConcerts); break;
-        case 4: cancelConcertMenu(); break;
+        case 4: cancelConcertMenu(concertsPtr, totalConcerts); break;
         case 5: bookTicketMenu(); break;
         case 6: viewTicketMenu(); break;
         case 7: isRunning = false; break; // Quit
