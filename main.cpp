@@ -124,15 +124,35 @@ class VIPTicket : public Ticket {
     }
 };
 
-// Utils / Helper functions
+// Formatting
+void line() {
+  cout << "======================================================================\n";
+}
+
+void centerText(string text) {
+  int dashCount = 70;
+  int textLength = text.length();
+  int padding = (dashCount - textLength) / 2;
+
+  for (int i = 0; i < padding; i++) {
+    cout << " ";
+  }
+  cout << text;
+  for (int i = 0; i < padding; i++) {
+    cout << " ";
+  }
+  cout << '\n';
+}
+
 void clearScreen() {
 #ifdef _WIN32
-  system("cls");
+  system("cls"); // Runs the Windows Command Prompt 'cls' command
 #else
-  system("clear");
+  system("clear"); // Runs the Mac/Linux Terminal 'clear' command
 #endif
 }
 
+// Utils / Helper functions
 void pressEnterToReturn() {
   cout << "\nPress enter to return...";
   string str;
@@ -341,7 +361,9 @@ void saveAllConcerts(Concert* concertsPtr, int totalConcerts) {
 
 // Menu functions
 void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
-  cout << "=== Add Concert Menu ===\n";
+  line();
+  centerText("Add Concert Menu");
+  line();
 
   int nextId = 1;
   for (int i = 0; i < totalConcerts; i++) {
@@ -375,9 +397,10 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
   cout << "\nConcert added successfully!\n";
 }
 
-void printConcertsList(Concert &c) {
+void printConcertRow(Concert &c) {
   int seatsLeft = c.getCapacity() - c.getTicketsSold();
   float VIPPrice = c.getBasePrice() * c.getVIPRate();
+
   cout << "ID: " << c.getId() << " | " << c.getTitle() << " by " << c.getArtist() << " (" << c.getDate() << ")" << " | Seats Left: " << seatsLeft
        << "/" << c.getCapacity() << " | Base Price: RM" << c.getBasePrice() << " | VIP Price: RM" << VIPPrice << '\n';
 }
@@ -387,9 +410,9 @@ void displayConcertDetails(Concert &c) {
   float VIPPrice = c.getBasePrice() * c.getVIPRate();
 
   clearScreen();
-  cout << "==============================\n";
-  cout << '\t' << c.getTitle() << '\n';
-  cout << "==============================\n";
+  line();
+  centerText(c.getTitle());
+  line();
   cout << "Artist\t\t : " << c.getArtist() << '\n';
   cout << "Date\t\t : " << c.getDate() << '\n';
   cout << "Seats Left\t : " << seatsLeft << " / " << c.getCapacity() << '\n';
@@ -398,7 +421,9 @@ void displayConcertDetails(Concert &c) {
 }
 
 void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
-  cout << "=== View Concert Menu ===\n";
+  line();
+  centerText("View Concert Menu");
+  line();
 
   if (totalConcerts == 0) {
     cout << "No concerts available.\n";
@@ -407,7 +432,7 @@ void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
   }
 
   for (int i = 0; i < totalConcerts; i++) {
-    printConcertsList(concertsPtr[i]);
+    printConcertRow(concertsPtr[i]);
   }
   cout << "0) Back to Main Menu\n";
 
@@ -420,7 +445,9 @@ void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
 }
 
 void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
-  cout << "=== Search Concert Menu ===\n";
+  line();
+  centerText("Search Concert Menu");
+  line();
 
   if (totalConcerts == 0) {
     cout << "No concerts available.\n";
@@ -443,9 +470,10 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
     // Search by concert ID
     int concertId = getValidatedInt("Enter concert ID: ", 1);
 
+    clearScreen();
     for (int i = 0; i < totalConcerts; i++) {
       if (concertsPtr[i].getId() == concertId) {
-        printConcertsList(concertsPtr[i]);
+        printConcertRow(concertsPtr[i]);
         found = true;
         break;
       }
@@ -455,9 +483,10 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
     // Search by concert name
     string keyword = toLowerStr(getValidatedString("Enter concert name: "));
 
+    clearScreen();
     for (int i = 0; i < totalConcerts; i++) {
       if (toLowerStr(concertsPtr[i].getTitle()).find(keyword) != string::npos) {
-        printConcertsList(concertsPtr[i]);
+        printConcertRow(concertsPtr[i]);
         found = true;
       }
     }
@@ -466,9 +495,10 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
     // Search by artist name
     string keyword = toLowerStr(getValidatedString("Enter artist name: "));
 
+    clearScreen();
     for (int i = 0; i < totalConcerts; i++) {
       if (toLowerStr(concertsPtr[i].getArtist()).find(keyword) != string::npos) {
-        printConcertsList(concertsPtr[i]);
+        printConcertRow(concertsPtr[i]);
         found = true;
       }
     }
@@ -477,9 +507,10 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
     // Search by concert date
     string targetDate = getValidatedDate("Enter concert date: ");
 
+    clearScreen();
     for (int i = 0; i < totalConcerts; i++) {
       if (concertsPtr[i].getDate() == targetDate) {
-        printConcertsList(concertsPtr[i]);
+        printConcertRow(concertsPtr[i]);
         found = true;
       }
     }
@@ -494,7 +525,9 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
 }
 
 void updateConcertMenu(Concert* concertsPtr, int totalConcerts) {
-  cout << "=== Update Concert Menu ===\n";
+  line();
+  centerText("Update Concert Menu");
+  line();
 
   if (totalConcerts == 0) {
     cout << "No concerts available.\n";
@@ -545,15 +578,21 @@ void updateConcertMenu(Concert* concertsPtr, int totalConcerts) {
 }
 
 void cancelConcertMenu() {
-  cout << "=== Cancel Concert Menu ===\n";
+  line();
+  centerText("Cancel Concert Menu");
+  line();
 }
 
 void bookTicketMenu() {
-  cout << "\nBook ticket\n";
+  line();
+  centerText("Book Ticket Menu");
+  line();
 }
 
 void viewTicketMenu() {
-  cout << "\nView/Cancel ticket booking\n";
+  line();
+  centerText("View Ticket Menu");
+  line();
 }
 
 int main() {
@@ -577,9 +616,9 @@ int main() {
   bool isRunning = true;
 
   while (isRunning) {
-    cout << "-----------------------------------\n";
-    cout << "\tCONCERT TICKET MENU\n";
-    cout << "-----------------------------------\n";
+    line();
+    centerText("CONCERT TICKET MENU");
+    line();
 
     // Print menu options
     for (int i = 0; i < menuOptsNum; i++) {
