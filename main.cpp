@@ -1248,7 +1248,7 @@ void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
 }
 
 int main() {
-  // Load data
+// Load data
   int totalConcerts = getTotalConcerts();
   Concert* concertsPtr = loadConcertsData(totalConcerts);
 
@@ -1280,18 +1280,24 @@ int main() {
   int choice = 0;
   char input;
   bool isRunning = true;
+  string pendingError = "";
 
   while (isRunning) {
     line();
     centerText("CONCERT MANAGEMENT SYSTEM");
     line();
 
+    if (!pendingError.empty()) {
+      cout << pendingError << '\n';
+      pendingError.clear();
+    }
+
     // Print menu options
     for (int i = 0; i < menuOptsNum; i++) {
       if (i == choice) {
         // Selected row
         cout << "\033[32m"; // Green color text
-        cout << "-> " << i + 1 << ") " << menuOpts[i];
+        cout << " -> " << i + 1 << ") " << menuOpts[i];
         cout << "\033[0m" << '\n'; // Reset color back to normal
       } else {
         // Unselected row
@@ -1299,41 +1305,43 @@ int main() {
       }
     }
 
-    cout << "\nW/S = Up/Down | E = Confirm | Q = Quit\n";
+    cout << "\nW/S = Up/Down (e.g. www) | E = Confirm | Q = Quit\n";
     cout << "Input: ";
-    cin >> input;
-    cin.ignore(10000, '\n');
+    string input;
+    getline(cin, input);
 
-    if (input == 'w' || input == 'W') { // "W" to move up
-      choice = (choice - 1 + menuOptsNum) % menuOptsNum;
-      clearScreen();
-
-    } else if (input == 's' || input == 'S') { // "S" to move down
-      choice = (choice + 1) % menuOptsNum;
-      clearScreen();
-
-    } else if (input == 'e' || input == 'E') { // "E" confirm selection
-      clearScreen();
-      switch (choice) {
-        case 0: addConcertMenu(concertsPtr, totalConcerts); break;
-        case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
-        case 2: searchConcertMenu(concertsPtr, totalConcerts); break;
-        case 3: updateConcertMenu(concertsPtr, totalConcerts); break;
-        case 4: cancelConcertMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
-        case 5: bookTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
-        case 6: viewTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
-        case 7: isRunning = false; break; // Quit
+    bool handled = false;
+    for (char ch : input) {
+      if (ch == 'w' || ch == 'W') {
+        choice = (choice - 1 + menuOptsNum) % menuOptsNum;
+        handled = true;
+      } else if (ch == 's' || ch == 'S') {
+        choice = (choice + 1) % menuOptsNum;
+        handled = true;
+      } else if (ch == 'e' || ch == 'E') {
+        clearScreen();
+        switch (choice) {
+          case 0: addConcertMenu(concertsPtr, totalConcerts); break;
+          case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
+          case 2: searchConcertMenu(concertsPtr, totalConcerts); break;
+          case 3: updateConcertMenu(concertsPtr, totalConcerts); break;
+          case 4: cancelConcertMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
+          case 5: bookTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
+          case 6: viewTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
+          case 7: isRunning = false; break;
+        }
+        handled = true;
+        break;
+      } else if (ch == 'q' || ch == 'Q') {
+        isRunning = false;
+        handled = true;
+        break;
       }
-      clearScreen();
+    }
 
-    } else if (input == 'q' || input == 'Q') { // "Q" to quit
-      isRunning = false;
-      break;
-
-    } else { // Invalid input
-      clearScreen();
-      cout << "Invalid input. Please try again.\n\n";
-      continue;
+    clearScreen();
+    if (!handled && !input.empty()) {
+      pendingError = "Invalid input. Please try again.\n";
     }
   }
 
@@ -1347,9 +1355,9 @@ int main() {
   concertsPtr = nullptr;
 
   for (int i = 0; i < totalTickets; i++) {
-    delete ticketsPtr[i]; // Free each StandardTicket / VIPTicket obj
+    delete ticketsPtr[i];
   }
-  delete[] ticketsPtr; // Free the array of Ticket* pointers
+  delete[] ticketsPtr;
   ticketsPtr = nullptr;
 }
 
