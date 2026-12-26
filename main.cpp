@@ -34,6 +34,10 @@ class Concert {
       this->VIPRate = other.VIPRate;
     }
 
+    // Friend functions
+    friend void printConcertRow(Concert &c);
+    friend void displayConcertDetails(Concert &c);
+
     // Getters
     int getId() {
       return id;
@@ -396,7 +400,7 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
       nextId = concertsPtr[i].getId() + 1;
     }
   }
-  
+
   string title = getValidatedString("Enter concert title: ");
   string artist = getValidatedString("Enter artist name: ");
   string date = getValidatedDate("Enter data (YYYY-MM-DD): ");
@@ -421,26 +425,26 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
 }
 
 void printConcertRow(Concert &c) {
-  int seatsLeft = c.getCapacity() - c.getTicketsSold();
-  float VIPPrice = c.getBasePrice() * c.getVIPRate();
+  int seatsLeft = c.capacity - c.ticketsSold;
+  float VIPPrice = c.basePrice * c.VIPRate;
 
-  cout << "ID: " << c.getId() << " | " << c.getTitle() << " by " << c.getArtist() << " (" << c.getDate() << ")" << " | Seats Left: " << seatsLeft
-       << "/" << c.getCapacity() << " | Base Price: RM" << c.getBasePrice() << " | VIP Price: RM" << VIPPrice << '\n';
+  cout << "ID: " << c.id << " | " << c.title << " by " << c.artist << " (" << c.date << ")" << " | Seats Left: " << seatsLeft << "/" << c.capacity
+       << " | Base Price: RM" << c.basePrice << " | VIP Price: RM" << VIPPrice << '\n';
 }
 
 void displayConcertDetails(Concert &c) {
-  int seatsLeft = c.getCapacity() - c.getTicketsSold();
-  float VIPPrice = c.getBasePrice() * c.getVIPRate();
+  int seatsLeft = c.capacity - c.ticketsSold;
+  float VIPPrice = c.basePrice * c.VIPRate;
 
   clearScreen();
   line();
-  centerText(c.getTitle());
+  centerText(c.title);
   line();
-  cout << "Artist\t\t : " << c.getArtist() << '\n';
-  cout << "Date\t\t : " << c.getDate() << '\n';
-  cout << "Seats Left\t : " << seatsLeft << " / " << c.getCapacity() << '\n';
-  cout << "Standard ticket\t : RM" << c.getBasePrice() << '\n';
-  cout << "VIP ticket (" << c.getVIPRate() << "x): RM" << VIPPrice << '\n';
+  cout << "Artist\t\t : " << c.artist << '\n';
+  cout << "Date\t\t : " << c.date << '\n';
+  cout << "Seats Left\t : " << seatsLeft << " / " << c.capacity << '\n';
+  cout << "Standard ticket\t : RM" << c.basePrice << '\n';
+  cout << "VIP ticket (" << c.VIPRate << "x): RM" << VIPPrice << '\n';
 }
 
 void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
