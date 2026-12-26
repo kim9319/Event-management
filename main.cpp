@@ -1,5 +1,5 @@
 #include <fstream>  // ifstream, ofstream
-#include <iomanip>  // setw
+#include <iomanip>  // setw, setprecision
 #include <iostream> // cout, cin
 #include <sstream>  // stringstream
 #include <string>   // string
@@ -18,12 +18,12 @@ class Concert {
 
   public:
     // Default constructor with initialization list
-    Concert() : id(0), title(""), artist(""), date(""), capacity(0), ticketsSold(0), basePrice(0.0), VIPRate(1.5), revenue(0.0) {
+    Concert() : id(0), capacity(0), ticketsSold(0), title(""), artist(""), date(""), basePrice(0.0f), VIPRate(1.5f), revenue(0.0f) {
     }
 
     // Parameterized constructor with initialization list
-    Concert(int id, string title, string artist, string date, int capacity, int ticketsSold, float basePrice, float VIPRate, float revenue = 0.0)
-        : id(id), title(title), artist(artist), date(date), capacity(capacity), ticketsSold(ticketsSold), basePrice(basePrice), VIPRate(VIPRate),
+    Concert(int id, string title, string artist, string date, int capacity, int ticketsSold, float basePrice, float VIPRate, float revenue = 0.0f)
+        : id(id), capacity(capacity), ticketsSold(ticketsSold), title(title), artist(artist), date(date), basePrice(basePrice), VIPRate(VIPRate),
           revenue(revenue) {
     }
 
@@ -60,59 +60,25 @@ class Concert {
     }
 
     // Getters
-    int getId() {
-      return id;
-    }
-    string getTitle() {
-      return title;
-    }
-    string getArtist() {
-      return artist;
-    }
-    string getDate() {
-      return date;
-    }
-    int getCapacity() {
-      return capacity;
-    }
-    int getTicketsSold() {
-      return ticketsSold;
-    }
-    float getBasePrice() {
-      return basePrice;
-    }
-    float getVIPRate() {
-      return VIPRate;
-    }
-    float getRevenue() {
-      return revenue;
-    }
+    int getId() { return id; }
+    string getTitle() { return title; }
+    string getArtist() { return artist; }
+    string getDate() { return date; }
+    int getCapacity() { return capacity; }
+    int getTicketsSold() { return ticketsSold; }
+    float getBasePrice() { return basePrice; }
+    float getVIPRate() { return VIPRate; }
+    float getRevenue() { return revenue; }
 
     // Setters
-    void setTitle(string title) {
-      this->title = title;
-    }
-    void setArtist(string artist) {
-      this->artist = artist;
-    }
-    void setDate(string date) {
-      this->date = date;
-    }
-    void setCapacity(int capacity) {
-      this->capacity = capacity;
-    }
-    void setTicketsSold(int ticketsSold) {
-      this->ticketsSold = ticketsSold;
-    }
-    void setBasePrice(float basePrice) {
-      this->basePrice = basePrice;
-    }
-    void setVIPRate(float VIPRate) {
-      this->VIPRate = VIPRate;
-    }
-    void setRevenue(float revenue) {
-      this->revenue = revenue;
-    }
+    void setTitle(string title) { this->title = title; }
+    void setArtist(string artist) { this->artist = artist; }
+    void setDate(string date) { this->date = date; }
+    void setCapacity(int capacity) { this->capacity = capacity; }
+    void setTicketsSold(int ticketsSold) { this->ticketsSold = ticketsSold; }
+    void setBasePrice(float basePrice) { this->basePrice = basePrice; }
+    void setVIPRate(float VIPRate) { this->VIPRate = VIPRate; }
+    void setRevenue(float revenue) { this->revenue = revenue; }
 };
 
 class Ticket {
@@ -123,7 +89,7 @@ class Ticket {
 
   public:
     // Constructors
-    Ticket() : ticketId(0), concertId(0), buyerName(""), basePrice(0.0) {
+    Ticket() : ticketId(0), concertId(0), buyerName(""), basePrice(0.0f) {
     }
 
     Ticket(int ticketId, int concertId, string buyerName, float basePrice)
@@ -143,18 +109,32 @@ class Ticket {
       return basePrice;
     }
 
-    virtual void displayTicket(Concert* concertsPtr, int totalConcerts) {
+    virtual void displayTicket(Concert* concertsPtr, int totalConcerts, bool compact = false) {
       string title = "Unknown Concert";
       string artist = "Unknown Artist";
       string date = "N/A";
 
-      for (int i = 0; i < totalConcerts; i++) {
-        if (concertsPtr[i].id == concertId) {
-          title = concertsPtr[i].title;
-          artist = concertsPtr[i].artist;
-          date = concertsPtr[i].date;
-          break;
+      if (concertsPtr != nullptr) {
+        for (int i = 0; i < totalConcerts; i++) {
+          if (concertsPtr[i].id == concertId) {
+            title = concertsPtr[i].title;
+            artist = concertsPtr[i].artist;
+            date = concertsPtr[i].date;
+            break;
+          }
         }
+      }
+
+      if (compact) {
+        string buyerNameStr = (buyerName.length() > 18) ? buyerName.substr(0, 15) + "..." : buyerName;
+        string titleStr = (title.length() > 22) ? title.substr(0, 19) + "..." : title;
+
+        cout << left << setw(4) << (to_string(ticketId) + ")")
+             << setw(19) << buyerNameStr
+             << setw(23) << titleStr
+             << setw(9) << getTier()
+             << "- RM" << fixed << setprecision(2) << getFinalPrice() << '\n';
+        return;
       }
 
       line();
@@ -168,7 +148,7 @@ class Ticket {
       line();
     }
 
-    // Overloaded function
+    // Overloaded function (kept for compatibility if needed)
     void displayTicket() {
       string buyerNameStr = (buyerName.length() > 20) ? buyerName.substr(0, 17) + "..." : buyerName;
 
@@ -177,39 +157,28 @@ class Ticket {
     }
 
     // Getters
-    int getTicketId() {
-      return ticketId;
-    }
-    int getConcertId() {
-      return concertId;
-    }
-    string getBuyerName() {
-      return buyerName;
-    }
-    float getBasePrice() {
-      return basePrice;
-    }
+    int getTicketId() { return ticketId; }
+    int getConcertId() { return concertId; }
+    string getBuyerName() { return buyerName; }
+    float getBasePrice() { return basePrice; }
 };
 
 class StandardTicket : public Ticket {
   public:
-    // Constructors
     StandardTicket() : Ticket() {
     }
 
     StandardTicket(int ticketId, int concertId, string buyerName, float basePrice) : Ticket(ticketId, concertId, buyerName, basePrice) {
     }
 
-    // Destructor
     ~StandardTicket() {
     }
 
-    // Getters
-    string getTier() {
+    string getTier() override {
       return "Standard";
     }
 
-    float getFinalPrice() {
+    float getFinalPrice() override {
       return basePrice;
     }
 };
@@ -219,8 +188,7 @@ class VIPTicket : public Ticket {
     float VIPRate, VIPPrice;
 
   public:
-    // Constructors
-    VIPTicket() : Ticket(), VIPRate(1.5), VIPPrice(0.0) {
+    VIPTicket() : Ticket(), VIPRate(1.5f), VIPPrice(0.0f) {
     }
 
     VIPTicket(int ticketId, int concertId, string buyerName, float basePrice, float VIPRate)
@@ -228,21 +196,24 @@ class VIPTicket : public Ticket {
       VIPPrice = basePrice * VIPRate;
     }
 
-    // Destructor
     ~VIPTicket() {
     }
 
-    // Getters
-    string getTier() {
+    string getTier() override {
       return "VIP";
     }
 
-    float getFinalPrice() {
+    float getFinalPrice() override {
       return VIPPrice;
     }
 
-    void displayTicket(Concert* concertsPtr, int totalConcerts) {
-      Ticket::displayTicket(concertsPtr, totalConcerts);
+    void displayTicket(Concert* concertsPtr, int totalConcerts, bool compact = false) override {
+      if (compact) {
+        Ticket::displayTicket(concertsPtr, totalConcerts, true);
+        return;
+      }
+
+      Ticket::displayTicket(concertsPtr, totalConcerts, false);
       cout << left << setw(11) << "VIP Rate" << ": " << fixed << setprecision(2) << VIPRate << "x\n"
            << left << setw(11) << "Perks" << ": Front-row access & backstage pass\n";
       line();
@@ -256,24 +227,20 @@ void line() {
 
 void centerText(string text) {
   int dashCount = 70;
-  int textLength = text.length();
+  int textLength = (int)text.length();
   int padding = (dashCount > textLength) ? (dashCount - textLength) / 2 : 0;
 
-  for (int i = 0; i < padding; i++) {
-    cout << " ";
-  }
+  for (int i = 0; i < padding; i++) cout << " ";
   cout << text;
-  for (int i = 0; i < padding; i++) {
-    cout << " ";
-  }
+  for (int i = 0; i < padding; i++) cout << " ";
   cout << '\n';
 }
 
 void clearScreen() {
 #ifdef _WIN32
-  system("cls"); // Runs the Windows Command Prompt 'cls' command
+  system("cls");
 #else
-  system("clear"); // Runs the Mac/Linux Terminal 'clear' command
+  system("clear");
 #endif
 }
 
@@ -285,8 +252,8 @@ void pressEnterToReturn() {
 }
 
 string toLowerStr(string s) {
-  for (int i = 0; i < s.length(); i++) {
-    s[i] = tolower(s[i]);
+  for (size_t i = 0; i < s.length(); i++) {
+    s[i] = (char)tolower((unsigned char)s[i]);
   }
   return s;
 }
@@ -331,29 +298,28 @@ void displayConcertDetails(Concert &c) {
 }
 
 int findConcertIndexById(Concert* concertsPtr, int totalConcerts, int targetId) {
+  if (concertsPtr == nullptr) return -1;
   for (int i = 0; i < totalConcerts; i++) {
     if (concertsPtr[i].getId() == targetId) {
       return i;
     }
   }
-
   return -1;
 }
 
 int findTicketIndexById(Ticket** ticketsPtr, int totalTickets, int targetId) {
+  if (ticketsPtr == nullptr) return -1;
   for (int i = 0; i < totalTickets; i++) {
-    if ((*ticketsPtr[i]).getTicketId() == targetId) {
+    if (ticketsPtr[i]->getTicketId() == targetId) {
       return i;
     }
   }
-
   return -1;
 }
 
 // Validation functions
 int getValidatedInt(string prompt, int min = -1, int max = -1) {
   int input;
-
   while (true) {
     cout << prompt;
     if (!(cin >> input)) {
@@ -364,7 +330,6 @@ int getValidatedInt(string prompt, int min = -1, int max = -1) {
     }
     cin.ignore(10000, '\n');
 
-    // If there's range
     if (min != -1 && input < min) {
       cout << "Input must be at least " << min << ".\n";
     } else if (max != -1 && input > max) {
@@ -375,9 +340,8 @@ int getValidatedInt(string prompt, int min = -1, int max = -1) {
   }
 }
 
-float getValidatedFloat(string prompt, float min = -1.0, float max = -1.0) {
+float getValidatedFloat(string prompt, float min = -1.0f, float max = -1.0f) {
   float input;
-
   while (true) {
     cout << prompt;
     if (!(cin >> input)) {
@@ -388,10 +352,9 @@ float getValidatedFloat(string prompt, float min = -1.0, float max = -1.0) {
     }
     cin.ignore(10000, '\n');
 
-    // If there's range
-    if (min != -1.0 && input < min) {
+    if (min != -1.0f && input < min) {
       cout << "Input must be at least " << min << ".\n";
-    } else if (max != -1.0 && input > max) {
+    } else if (max != -1.0f && input > max) {
       cout << "Input must be at most " << max << ".\n";
     } else {
       return input;
@@ -401,7 +364,6 @@ float getValidatedFloat(string prompt, float min = -1.0, float max = -1.0) {
 
 char getValidatedChar(string prompt, string validChars = "") {
   string input;
-
   while (true) {
     cout << prompt;
     getline(cin, input);
@@ -410,24 +372,21 @@ char getValidatedChar(string prompt, string validChars = "") {
       cout << "Input cannot be empty. Please try again.\n";
     } else if (input.length() != 1) {
       cout << "Please enter a single character only.\n";
-    } else if (!validChars.empty() && toLowerStr(validChars).find(tolower(input[0])) == string::npos) {
+    } else if (!validChars.empty() && toLowerStr(validChars).find((char)tolower((unsigned char)input[0])) == string::npos) {
       cout << "Invalid choice. Please enter one of [";
-      for (int i = 0; i < validChars.length(); i++) {
+      for (size_t i = 0; i < validChars.length(); i++) {
         cout << validChars[i];
-        if (i < validChars.length() - 1) {
-          cout << '/';
-        }
+        if (i < validChars.length() - 1) cout << '/';
       }
       cout << "].\n";
     } else {
-      return validChars.empty() ? input[0] : toupper(input[0]);
+      return validChars.empty() ? input[0] : (char)toupper((unsigned char)input[0]);
     }
   }
 }
 
 string getValidatedString(string prompt) {
   string input;
-
   while (true) {
     cout << prompt;
     getline(cin, input);
@@ -444,22 +403,19 @@ string getValidatedString(string prompt) {
 
 string getValidatedDate(string prompt) {
   string input;
-
   while (true) {
     cout << prompt;
     getline(cin, input);
 
-    // Check exact lenght and dash positions (YYYY-MM-DD)
     if (input.length() != 10 || input[4] != '-' || input[7] != '-') {
       cout << "Invalid format. Please use YYYY-MM-DD (e.g. 2026-06-22).\n";
       continue;
     }
 
-    // Check all other char are digits
     bool allDigits = true;
     for (int i = 0; i < 10; i++) {
-      if (i == 4 || i == 7) continue; // dashes
-      if (!isdigit(input[i])) {
+      if (i == 4 || i == 7) continue;
+      if (!isdigit((unsigned char)input[i])) {
         allDigits = false;
         break;
       }
@@ -469,7 +425,6 @@ string getValidatedDate(string prompt) {
       continue;
     }
 
-    // Get year, month & day
     int year = stoi(input.substr(0, 4));
     int month = stoi(input.substr(5, 2));
     int day = stoi(input.substr(8, 2));
@@ -492,7 +447,6 @@ string getValidatedDate(string prompt) {
       continue;
     }
 
-    // After checking
     return input;
   }
 }
@@ -501,19 +455,14 @@ string getValidatedDate(string prompt) {
 // Concerts
 int getTotalConcerts() {
   int totalConcerts = 0;
-  string line = "";
+  string row = "";
 
   ifstream concertsFile("concerts.csv");
-  if (!concertsFile.is_open()) {
-    return 0;
-  }
+  if (!concertsFile.is_open()) return 0;
 
-  while (getline(concertsFile, line)) {
-    if (!line.empty()) {
-      totalConcerts++;
-    }
+  while (getline(concertsFile, row)) {
+    if (!row.empty()) totalConcerts++;
   }
-
   return totalConcerts;
 }
 
@@ -521,23 +470,19 @@ Concert* loadConcertsData(int totalConcerts) {
   if (totalConcerts == 0) return nullptr;
 
   ifstream concertsFile("concerts.csv");
-  if (!concertsFile.is_open()) {
-    return nullptr;
-  }
+  if (!concertsFile.is_open()) return nullptr;
 
   Concert* ptr = new Concert[totalConcerts];
-  string line = "";
+  string row = "";
 
   for (int i = 0; i < totalConcerts; i++) {
-    getline(concertsFile, line);
-
-    // Skip blank lines
-    if (line.empty()) {
+    getline(concertsFile, row);
+    if (row.empty()) {
       i--;
       continue;
     }
 
-    stringstream ss(line);
+    stringstream ss(row);
     string idStr, titleStr, artistStr, dateStr, capacityStr, ticketsSoldStr, basePriceStr, VIPRateStr;
 
     getline(ss, idStr, ',');
@@ -551,7 +496,6 @@ Concert* loadConcertsData(int totalConcerts) {
 
     ptr[i] = Concert(stoi(idStr), titleStr, artistStr, dateStr, stoi(capacityStr), stoi(ticketsSoldStr), stof(basePriceStr), stof(VIPRateStr));
   }
-
   return ptr;
 }
 
@@ -578,19 +522,14 @@ void saveAllConcerts(Concert* concertsPtr, int totalConcerts) {
 // Tickets
 int getTotalTickets() {
   int totalTickets = 0;
-  string line = "";
+  string row = "";
 
   ifstream ticketsFile("tickets.csv");
-  if (!ticketsFile.is_open()) {
-    return 0;
-  }
+  if (!ticketsFile.is_open()) return 0;
 
-  while (getline(ticketsFile, line)) {
-    if (!line.empty()) {
-      totalTickets++;
-    }
+  while (getline(ticketsFile, row)) {
+    if (!row.empty()) totalTickets++;
   }
-
   return totalTickets;
 }
 
@@ -598,24 +537,19 @@ Ticket** loadTicketsData(int totalTickets, Concert* concertsPtr, int totalConcer
   if (totalTickets == 0) return nullptr;
 
   ifstream ticketsFile("tickets.csv");
-  if (!ticketsFile.is_open()) {
-    return nullptr;
-  }
+  if (!ticketsFile.is_open()) return nullptr;
 
-  Ticket** ptr = new Ticket*[totalTickets]; // Array of Ticket* pointers
-  // Each element ptr[i] points to either a StandardTicket object or a VIPTicket object on the heap
-  string line = "";
+  Ticket** ptr = new Ticket*[totalTickets];
+  string row = "";
 
   for (int i = 0; i < totalTickets; i++) {
-    getline(ticketsFile, line);
-
-    // Skip blank lines
-    if (line.empty()) {
+    getline(ticketsFile, row);
+    if (row.empty()) {
       i--;
       continue;
     }
 
-    stringstream ss(line);
+    stringstream ss(row);
     string ticketIdStr, concertIdStr, buyerNameStr, tierStr, finalPriceStr;
 
     getline(ss, ticketIdStr, ',');
@@ -626,27 +560,25 @@ Ticket** loadTicketsData(int totalTickets, Concert* concertsPtr, int totalConcer
 
     int ticketId = stoi(ticketIdStr);
     int concertId = stoi(concertIdStr);
-    float finalPrice = stof(finalPriceStr);
 
-    // Find matching concert to get basePrice and VIPRate
-    float basePrice = 0.0;
-    float VIPRate = 0.0;
-    for (int j = 0; j < totalConcerts; j++) {
-      if (concertsPtr[j].getId() == concertId) {
-        basePrice = concertsPtr[j].getBasePrice();
-        VIPRate = concertsPtr[j].getVIPRate();
-        break;
+    float basePrice = 0.0f;
+    float VIPRate = 1.5f;
+    if (concertsPtr != nullptr) {
+      for (int j = 0; j < totalConcerts; j++) {
+        if (concertsPtr[j].getId() == concertId) {
+          basePrice = concertsPtr[j].getBasePrice();
+          VIPRate = concertsPtr[j].getVIPRate();
+          break;
+        }
       }
     }
 
-    // For each ptr[i] element, store a pointer to a new StandardTicket or VIPTicket object
     if (tierStr == "Standard") {
       ptr[i] = new StandardTicket(ticketId, concertId, buyerNameStr, basePrice);
     } else {
       ptr[i] = new VIPTicket(ticketId, concertId, buyerNameStr, basePrice, VIPRate);
     }
   }
-
   return ptr;
 }
 
@@ -669,31 +601,27 @@ void saveAllTickets(Ticket** ticketsPtr, int totalTickets) {
 }
 
 // Menu functions
-void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
+void addConcertMenu(Concert*& concertsPtr, int &totalConcerts) {
   line();
   centerText("Add Concert Menu");
   line();
 
   int nextId = 1;
   for (int i = 0; i < totalConcerts; i++) {
-    if (concertsPtr[i].getId() >= nextId) {
-      nextId = concertsPtr[i].getId() + 1;
-    }
+    if (concertsPtr[i].getId() >= nextId) nextId = concertsPtr[i].getId() + 1;
   }
 
   string title = getValidatedString("Enter concert title: ");
   string artist = getValidatedString("Enter artist name: ");
-  string date = getValidatedDate("Enter data (YYYY-MM-DD): ");
+  string date = getValidatedDate("Enter date (YYYY-MM-DD): ");
   int capacity = getValidatedInt("Enter capacity: ", 0);
-  float basePrice = getValidatedFloat("Enter base price: RM", 0.0);
-  float VIPRate = getValidatedFloat("Enter VIP tickets rate multiplier (e.g. 1.5): ", 1.0);
+  float basePrice = getValidatedFloat("Enter base price: RM", 0.0f);
+  float VIPRate = getValidatedFloat("Enter VIP tickets rate multiplier (e.g. 1.5): ", 1.0f);
 
   Concert newConcert(nextId, title, artist, date, capacity, 0, basePrice, VIPRate);
 
   Concert* newPtr = new Concert[totalConcerts + 1];
-  for (int i = 0; i < totalConcerts; i++) {
-    newPtr[i] = concertsPtr[i];
-  }
+  for (int i = 0; i < totalConcerts; i++) newPtr[i] = concertsPtr[i];
   newPtr[totalConcerts] = newConcert;
 
   delete[] concertsPtr;
@@ -703,7 +631,6 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
   appendConcert(newConcert);
   cout << "\nConcert added successfully!\n";
   pressEnterToReturn();
-  return;
 }
 
 void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
@@ -720,7 +647,7 @@ void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
   Concert summary;
   for (int i = 0; i < totalConcerts; i++) {
     printConcertRow(concertsPtr[i], true, true, true, true);
-    summary += concertsPtr[i]; // summary.operator+=(concertsPtr[i])
+    summary += concertsPtr[i];
   }
   line();
   cout << "Total Seats Sold: " << summary.getTicketsSold() << " / " << summary.getCapacity() << '\n';
@@ -763,9 +690,7 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
   if (choice == 0) return;
 
   if (choice == 1) {
-    // Search by concert ID
     int concertId = getValidatedInt("Enter concert ID: ", 1);
-
     clearScreen();
     line();
     centerText("Result for ID: " + to_string(concertId));
@@ -777,60 +702,47 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
         return;
       }
     }
-
     cout << "\nNo matching concert found.\n";
     pressEnterToReturn();
     return;
   }
 
-  // For choices 2, 3, 4
   int* foundIndices = new int[totalConcerts];
   int totalFoundConcerts = 0;
 
   if (choice == 2) {
-    // Search by concert name
     string keyword = toLowerStr(getValidatedString("Enter concert name: "));
-
     clearScreen();
     line();
     centerText("Result for concert name: \"" + keyword + "\"");
     line();
     for (int i = 0; i < totalConcerts; i++) {
       if (toLowerStr(concertsPtr[i].getTitle()).find(keyword) != string::npos) {
-        foundIndices[totalFoundConcerts] = i;
-        totalFoundConcerts++;
+        foundIndices[totalFoundConcerts++] = i;
         printConcertRow(concertsPtr[i], true, true);
       }
     }
-
   } else if (choice == 3) {
-    // Search by artist name
     string keyword = toLowerStr(getValidatedString("Enter artist name: "));
-
     clearScreen();
     line();
     centerText("Result for artist name: \"" + keyword + "\"");
     line();
     for (int i = 0; i < totalConcerts; i++) {
       if (toLowerStr(concertsPtr[i].getArtist()).find(keyword) != string::npos) {
-        foundIndices[totalFoundConcerts] = i;
-        totalFoundConcerts++;
+        foundIndices[totalFoundConcerts++] = i;
         printConcertRow(concertsPtr[i], true, true);
       }
     }
-
   } else if (choice == 4) {
-    // Search by concert date
     string targetDate = getValidatedDate("Enter concert date: ");
-
     clearScreen();
     line();
     centerText("Result for concert date: [" + targetDate + "]");
     line();
     for (int i = 0; i < totalConcerts; i++) {
       if (concertsPtr[i].getDate() == targetDate) {
-        foundIndices[totalFoundConcerts] = i;
-        totalFoundConcerts++;
+        foundIndices[totalFoundConcerts++] = i;
         printConcertRow(concertsPtr[i], true, true);
       }
     }
@@ -844,10 +756,8 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
   }
 
   cout << "0) Back to Main Menu\n";
-
   while (true) {
-    int selection = getValidatedInt("Enter the concert ID to display futher details: ", 0);
-
+    int selection = getValidatedInt("Enter the concert ID to display further details: ", 0);
     if (selection == 0) {
       delete[] foundIndices;
       return;
@@ -868,7 +778,6 @@ void searchConcertMenu(Concert* concertsPtr, int totalConcerts) {
       delete[] foundIndices;
       pressEnterToReturn();
       return;
-
     } else {
       cout << "Concert ID [" << selection << "] is not in the search results. Please try again.\n";
     }
@@ -886,9 +795,7 @@ void updateConcertMenu(Concert* concertsPtr, int totalConcerts) {
     return;
   }
 
-  for (int i = 0; i < totalConcerts; i++) {
-    printConcertRow(concertsPtr[i], true);
-  }
+  for (int i = 0; i < totalConcerts; i++) printConcertRow(concertsPtr[i], true);
 
   int idx = -1;
   while (true) {
@@ -900,7 +807,7 @@ void updateConcertMenu(Concert* concertsPtr, int totalConcerts) {
     cout << "Concert ID [" << choice << "] not found. Please try again.\n";
   }
 
-  Concert tempConcert(concertsPtr[idx]); // Calls copy constructor
+  Concert tempConcert(concertsPtr[idx]);
 
   while (true) {
     clearScreen();
@@ -927,13 +834,13 @@ void updateConcertMenu(Concert* concertsPtr, int totalConcerts) {
       case 2: tempConcert.setArtist(getValidatedString("New artist: ")); break;
       case 3: tempConcert.setDate(getValidatedDate("New date (YYYY-MM-DD): ")); break;
       case 4: tempConcert.setCapacity(getValidatedInt("New capacity: ", tempConcert.getTicketsSold())); break;
-      case 5: tempConcert.setBasePrice(getValidatedFloat("New base price: RM", 0)); break;
-      case 6: tempConcert.setVIPRate(getValidatedFloat("New VIP rate: ", 1)); break;
+      case 5: tempConcert.setBasePrice(getValidatedFloat("New base price: RM", 0.0f)); break;
+      case 6: tempConcert.setVIPRate(getValidatedFloat("New VIP rate: ", 1.0f)); break;
     }
   }
 }
 
-void cancelConcertMenu(Concert*&concertsPtr, int &totalConcerts, Ticket**&ticketsPtr, int &totalTickets) {
+void cancelConcertMenu(Concert*& concertsPtr, int &totalConcerts, Ticket**& ticketsPtr, int &totalTickets) {
   line();
   centerText("Cancel Concert Menu");
   line();
@@ -944,9 +851,7 @@ void cancelConcertMenu(Concert*&concertsPtr, int &totalConcerts, Ticket**&ticket
     return;
   }
 
-  for (int i = 0; i < totalConcerts; i++) {
-    printConcertRow(concertsPtr[i], true);
-  }
+  for (int i = 0; i < totalConcerts; i++) printConcertRow(concertsPtr[i], true);
   cout << "0) Back to Main Menu\n";
 
   int idx = -1;
@@ -959,11 +864,10 @@ void cancelConcertMenu(Concert*&concertsPtr, int &totalConcerts, Ticket**&ticket
     cout << "Concert ID [" << choice << "] not found. Please try again.\n";
   }
 
-  int cancelledConertId = concertsPtr[idx].getId();
+  int cancelledConcertId = concertsPtr[idx].getId();
   clearScreen();
   displayConcertDetails(concertsPtr[idx]);
 
-  // Warn the users and issue refunds
   int affectedTicketsSold = concertsPtr[idx].getTicketsSold();
   float totalRefund = concertsPtr[idx].getRevenue();
   if (affectedTicketsSold > 0) {
@@ -971,89 +875,63 @@ void cancelConcertMenu(Concert*&concertsPtr, int &totalConcerts, Ticket**&ticket
          << "Cancelling will automatically cancel those tickets and refund RM" << fixed << setprecision(2) << totalRefund << ".\n";
   }
 
-  // Confirmation
   char confirm = getValidatedChar("Are you sure you want to cancel this concert? (Y/N): ", "YN");
-
   if (confirm == 'N') {
     cout << "Cancellation aborted.\n";
     pressEnterToReturn();
     return;
-
-  } else if (confirm == 'Y') {
-    // ticketsPtr delete/replace
-    if (affectedTicketsSold > 0 && totalTickets > 0) {
-      int remainingTickets = 0;
-      for (int i = 0; i < totalTickets; i++) {
-        if (ticketsPtr[i]->getConcertId() != cancelledConertId) {
-          remainingTickets++;
-        }
-      }
-
-      if (remainingTickets == 0) {
-        // Ticket 1 -> 0
-        for (int i = 0; i < totalTickets; i++) {
-          delete ticketsPtr[i];
-        }
-        delete[] ticketsPtr;
-        ticketsPtr = nullptr;
-        totalTickets = 0;
-
-      } else {
-        // Ticket normal amt -> -1
-        Ticket** newTicketsPtr = new Ticket*[remainingTickets];
-        int newTicketIdx = 0;
-
-        for (int i = 0; i < totalTickets; i++) {
-          if (ticketsPtr[i]->getConcertId() == cancelledConertId) {
-            delete ticketsPtr[i];
-          } else {
-            newTicketsPtr[newTicketIdx] = ticketsPtr[i];
-            newTicketIdx++;
-          }
-        }
-
-        delete[] ticketsPtr;
-        ticketsPtr = newTicketsPtr;
-        totalTickets = remainingTickets;
-      }
-
-      saveAllTickets(ticketsPtr, totalTickets);
-    }
-
-    // concertsPtr delete/replace
-    if (totalConcerts == 1) {
-      // Concert 1 -> 0
-      delete[] concertsPtr;
-      concertsPtr = nullptr;
-      totalConcerts = 0;
-
-    } else {
-      // Concert normal amt -> -1
-      Concert* newConcertsPtr = new Concert[totalConcerts - 1];
-      int newConcertIdx = 0;
-      for (int i = 0; i < totalConcerts; i++) {
-        if (i != idx) {
-          newConcertsPtr[newConcertIdx] = concertsPtr[i];
-          newConcertIdx++;
-        }
-      }
-
-      delete[] concertsPtr;
-      concertsPtr = newConcertsPtr;
-      totalConcerts--;
-    }
-
-    saveAllConcerts(concertsPtr, totalConcerts);
-
-    cout << "\nConcert cancelled successfully!\n";
-    cout << affectedTicketsSold << " ticket(s) cancelled. Total refunded: RM" << fixed << setprecision(2) << totalRefund << '\n';
-
-    pressEnterToReturn();
-    return;
   }
+
+  if (affectedTicketsSold > 0 && totalTickets > 0 && ticketsPtr != nullptr) {
+    int remainingTickets = 0;
+    for (int i = 0; i < totalTickets; i++) {
+      if (ticketsPtr[i]->getConcertId() != cancelledConcertId) remainingTickets++;
+    }
+
+    if (remainingTickets == 0) {
+      for (int i = 0; i < totalTickets; i++) delete ticketsPtr[i];
+      delete[] ticketsPtr;
+      ticketsPtr = nullptr;
+      totalTickets = 0;
+    } else {
+      Ticket** newTicketsPtr = new Ticket*[remainingTickets];
+      int newTicketIdx = 0;
+      for (int i = 0; i < totalTickets; i++) {
+        if (ticketsPtr[i]->getConcertId() == cancelledConcertId) {
+          delete ticketsPtr[i];
+        } else {
+          newTicketsPtr[newTicketIdx++] = ticketsPtr[i];
+        }
+      }
+      delete[] ticketsPtr;
+      ticketsPtr = newTicketsPtr;
+      totalTickets = remainingTickets;
+    }
+    saveAllTickets(ticketsPtr, totalTickets);
+  }
+
+  if (totalConcerts == 1) {
+    delete[] concertsPtr;
+    concertsPtr = nullptr;
+    totalConcerts = 0;
+  } else {
+    Concert* newConcertsPtr = new Concert[totalConcerts - 1];
+    int newConcertIdx = 0;
+    for (int i = 0; i < totalConcerts; i++) {
+      if (i != idx) newConcertsPtr[newConcertIdx++] = concertsPtr[i];
+    }
+    delete[] concertsPtr;
+    concertsPtr = newConcertsPtr;
+    totalConcerts--;
+  }
+
+  saveAllConcerts(concertsPtr, totalConcerts);
+  cout << "\nConcert cancelled successfully!\n";
+  cout << affectedTicketsSold << " ticket(s) cancelled. Total refunded: RM" << fixed << setprecision(2) << totalRefund << '\n';
+  pressEnterToReturn();
 }
 
-void bookTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr, int &totalTickets) {
+void bookTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**& ticketsPtr, int &totalTickets) {
   line();
   centerText("Book Ticket Menu");
   line();
@@ -1064,10 +942,7 @@ void bookTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
     return;
   }
 
-  // Display available concerts
-  for (int i = 0; i < totalConcerts; i++) {
-    printConcertRow(concertsPtr[i], true, true, true);
-  }
+  for (int i = 0; i < totalConcerts; i++) printConcertRow(concertsPtr[i], true, true, true);
   cout << "0) Back to Main Menu\n";
 
   int idx = -1;
@@ -1089,7 +964,6 @@ void bookTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
     }
   }
 
-  // Booking input
   clearScreen();
   displayConcertDetails(concertsPtr[idx]);
   string buyerName = getValidatedString("\nEnter buyer name: ");
@@ -1097,16 +971,13 @@ void bookTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
 
   int nextTicketId = 1;
   for (int i = 0; i < totalTickets; i++) {
-    if (ticketsPtr[i]->getTicketId() >= nextTicketId) {
-      nextTicketId = ticketsPtr[i]->getTicketId() + 1;
-    }
+    if (ticketsPtr[i]->getTicketId() >= nextTicketId) nextTicketId = ticketsPtr[i]->getTicketId() + 1;
   }
 
   int concertId = concertsPtr[idx].getId();
   float basePrice = concertsPtr[idx].getBasePrice();
   float VIPRate = concertsPtr[idx].getVIPRate();
 
-  // Create subclass ticket
   Ticket* newTicket = nullptr;
   if (tierChoice == 'S') {
     newTicket = new StandardTicket(nextTicketId, concertId, buyerName, basePrice);
@@ -1114,31 +985,26 @@ void bookTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
     newTicket = new VIPTicket(nextTicketId, concertId, buyerName, basePrice, VIPRate);
   }
 
-  // Resize Ticket** pointer array by +1
   Ticket** newPtr = new Ticket*[totalTickets + 1];
-  for (int i = 0; i < totalTickets; i++) {
-    newPtr[i] = ticketsPtr[i];
-  }
+  for (int i = 0; i < totalTickets; i++) newPtr[i] = ticketsPtr[i];
   newPtr[totalTickets] = newTicket;
 
   delete[] ticketsPtr;
   ticketsPtr = newPtr;
   totalTickets++;
 
-  // Save data
   concertsPtr[idx].setTicketsSold(concertsPtr[idx].getTicketsSold() + 1);
   concertsPtr[idx].setRevenue(concertsPtr[idx].getRevenue() + newTicket->getFinalPrice());
   saveAllConcerts(concertsPtr, totalConcerts);
   appendTicket(newTicket);
 
-  // Result
   clearScreen();
   cout << "\nTicket booked successfully!\n";
-  newTicket->displayTicket(concertsPtr, totalConcerts);
+  newTicket->displayTicket(concertsPtr, totalConcerts, false);
   pressEnterToReturn();
 }
 
-void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr, int &totalTickets) {
+void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**& ticketsPtr, int &totalTickets) {
   while (true) {
     clearScreen();
     line();
@@ -1151,15 +1017,19 @@ void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
       return;
     }
 
-    // Display all tickets bought
+    cout << left << setw(4) << "ID"
+         << setw(19) << "Buyer"
+         << setw(23) << "Concert"
+         << setw(9) << "Tier"
+         << "Price\n";
+    line();
+
     for (int i = 0; i < totalTickets; i++) {
-      ticketsPtr[i]->displayTicket(); // using the no params overloaded function
+      ticketsPtr[i]->displayTicket(concertsPtr, totalConcerts, true);
     }
 
     Concert summary;
-    for (int i = 0; i < totalConcerts; i++) {
-      summary += concertsPtr[i]; // summary.operator+=(concertsPtr[i])
-    }
+    for (int i = 0; i < totalConcerts; i++) summary += concertsPtr[i];
     line();
     cout << "Total booked tickets: " << totalTickets << "\nTotal ticket revenue: RM" << fixed << setprecision(2) << summary.getRevenue() << '\n';
 
@@ -1170,7 +1040,6 @@ void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
     int choice = getValidatedInt("Enter your choice (0 to go back): ", 0, 2);
     if (choice == 0) return;
 
-    // Match the ticket id with the search id and return foundIdx
     int foundIdx = -1;
     while (true) {
       int searchId = getValidatedInt("Enter Ticket ID (0 to cancel): ", 0);
@@ -1184,24 +1053,22 @@ void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
     if (foundIdx == -1) continue;
 
     if (choice == 1) {
-      // View full ticket receipt
       clearScreen();
-      ticketsPtr[foundIdx]->displayTicket(concertsPtr, totalConcerts);
+      ticketsPtr[foundIdx]->displayTicket(concertsPtr, totalConcerts, false);
       pressEnterToReturn();
-
     } else if (choice == 2) {
-      // Cancel a ticket booking
       clearScreen();
-      ticketsPtr[foundIdx]->displayTicket(concertsPtr, totalConcerts);
+      ticketsPtr[foundIdx]->displayTicket(concertsPtr, totalConcerts, false);
 
       char confirm = getValidatedChar("Are you sure you want to cancel this ticket? (Y/N): ", "YN");
       if (confirm == 'N') {
         cout << "\nCancellation aborted.\n";
         pressEnterToReturn();
         continue;
+      }
 
-      } else if (confirm == 'Y') {
-        int cancelledConcertId = ticketsPtr[foundIdx]->getConcertId();
+      int cancelledConcertId = ticketsPtr[foundIdx]->getConcertId();
+      if (concertsPtr != nullptr) {
         for (int i = 0; i < totalConcerts; i++) {
           if (concertsPtr[i].getId() == cancelledConcertId) {
             int ticketsSold = concertsPtr[i].getTicketsSold();
@@ -1212,55 +1079,48 @@ void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
             break;
           }
         }
-
-        delete ticketsPtr[foundIdx];
-
-        if (totalTickets == 1) {
-          // 1 -> 0
-          delete[] ticketsPtr;
-          ticketsPtr = nullptr;
-          totalTickets = 0;
-
-        } else {
-          // normal -> -1
-          Ticket** newPtr = new Ticket*[totalTickets - 1];
-          int newIdx = 0;
-          for (int i = 0; i < totalTickets; i++) {
-            if (i != foundIdx) {
-              newPtr[newIdx] = ticketsPtr[i];
-              newIdx++;
-            }
-          }
-
-          delete[] ticketsPtr;
-          ticketsPtr = newPtr;
-          totalTickets--;
-        }
-
-        saveAllTickets(ticketsPtr, totalTickets);
-        saveAllConcerts(concertsPtr, totalConcerts);
-
-        cout << "\nTicket cancelled successfully!\n";
-        pressEnterToReturn();
       }
+
+      delete ticketsPtr[foundIdx];
+
+      if (totalTickets == 1) {
+        delete[] ticketsPtr;
+        ticketsPtr = nullptr;
+        totalTickets = 0;
+      } else {
+        Ticket** newPtr = new Ticket*[totalTickets - 1];
+        int newIdx = 0;
+        for (int i = 0; i < totalTickets; i++) {
+          if (i != foundIdx) newPtr[newIdx++] = ticketsPtr[i];
+        }
+        delete[] ticketsPtr;
+        ticketsPtr = newPtr;
+        totalTickets--;
+      }
+
+      saveAllTickets(ticketsPtr, totalTickets);
+      saveAllConcerts(concertsPtr, totalConcerts);
+
+      cout << "\nTicket cancelled successfully!\n";
+      pressEnterToReturn();
     }
   }
 }
 
 int main() {
-// Load data
   int totalConcerts = getTotalConcerts();
   Concert* concertsPtr = loadConcertsData(totalConcerts);
 
   int totalTickets = getTotalTickets();
   Ticket** ticketsPtr = loadTicketsData(totalTickets, concertsPtr, totalConcerts);
 
-  // Set revenue
-  for (int i = 0; i < totalTickets; i++) {
-    for (int j = 0; j < totalConcerts; j++) {
-      if (concertsPtr[j].getId() == ticketsPtr[i]->getConcertId()) {
-        concertsPtr[j].setRevenue(concertsPtr[j].getRevenue() + ticketsPtr[i]->getFinalPrice());
-        break;
+  if (concertsPtr != nullptr) {
+    for (int i = 0; i < totalTickets; i++) {
+      for (int j = 0; j < totalConcerts; j++) {
+        if (concertsPtr[j].getId() == ticketsPtr[i]->getConcertId()) {
+          concertsPtr[j].setRevenue(concertsPtr[j].getRevenue() + ticketsPtr[i]->getFinalPrice());
+          break;
+        }
       }
     }
   }
@@ -1278,7 +1138,6 @@ int main() {
 
   const int menuOptsNum = sizeof(menuOpts) / sizeof(menuOpts[0]);
   int choice = 0;
-  char input;
   bool isRunning = true;
   string pendingError = "";
 
@@ -1292,15 +1151,12 @@ int main() {
       pendingError.clear();
     }
 
-    // Print menu options
     for (int i = 0; i < menuOptsNum; i++) {
       if (i == choice) {
-        // Selected row
-        cout << "\033[32m"; // Green color text
+        cout << "\033[32m";
         cout << " -> " << i + 1 << ") " << menuOpts[i];
-        cout << "\033[0m" << '\n'; // Reset color back to normal
+        cout << "\033[0m" << '\n';
       } else {
-        // Unselected row
         cout << "   " << i + 1 << ") " << menuOpts[i] << '\n';
       }
     }
@@ -1345,12 +1201,10 @@ int main() {
     }
   }
 
-  // Exiting program
   clearScreen();
   cout << "Exiting program...\n";
   cout << "Thanks for using our app :)\n\n";
 
-  // Clean up heap memory
   delete[] concertsPtr;
   concertsPtr = nullptr;
 
@@ -1360,5 +1214,3 @@ int main() {
   delete[] ticketsPtr;
   ticketsPtr = nullptr;
 }
-
-// This is a lot of lines lol
