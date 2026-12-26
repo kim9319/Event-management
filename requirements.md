@@ -5,7 +5,7 @@ Requirements (at least):
 ~~4) 1 default constructor, 1 parameterized constructor, 1 copy constructor~~  
 5) 1 destructor??  
 ~~6) 1 friend function/1 friend class~~  
-7) 1 overloaded function, 1 overloaded operator  
+~~7) 1 overloaded function, 1 overloaded operator  ~~
 ~~8) new and delete~~  
 9) -> and (*).  
 ~~10) CRUD~~  
