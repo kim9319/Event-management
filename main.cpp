@@ -785,7 +785,7 @@ void saveAllTickets(Ticket** ticketsPtr, int totalTickets) {
 void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
 
   line();
-  tui::gradientLine("Add Concert Menu",GradConcertstart,GradConcertEnd);
+  centerText("Add Concert Menu",GradConcertstart,GradConcertEnd);
   line();
 
   int nextId = 1;
