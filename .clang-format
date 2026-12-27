@@ -10,7 +10,7 @@ IndentAccessModifiers: true
 IndentCaseLabels: true
 ContinuationIndentWidth: 2
 AlignAfterOpenBracket: BlockIndent
-ColumnLimit: 100
+ColumnLimit: 150
 
 # Braces & Single-Line Blocks
 BreakBeforeBraces: Attach
