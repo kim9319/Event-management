@@ -1,1 +1,4 @@
 *.exe
+.clangd
+.vscode
+.zed
