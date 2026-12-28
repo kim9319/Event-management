@@ -1399,11 +1399,11 @@ int main() {
   bool isRunning = true;
 
   cout << tui::hideCur();
-  tui::gradientLine("CONCERT TICKET MANAGER",menuGradStart,menuGradEnd);
   tui::showBuffering("Loading concert & ticket modules...", 850);
-  cout << tui::clear() << "\n";
+  cout << tui::showCur() << tui::clear() << "\n";
 
   while (isRunning) {
+    cout<<"\n\n";
     const string banner[5] = {
       "  ____  ___  _   _  ____ _____ ____ _____   _____ ___ ____ _  _______ _____   __  __    _    _   _    _    ____ _____ ____  ",
       " / ___|/ _ \\| \\ | |/ ___| ____|  _ \\_   _| |_   _|_ _/ ___| |/ / ____|_   _| |  \\/  |  / \\  | \\ | |  / \\  / ___| ____|  _ \\ ",
@@ -1468,10 +1468,11 @@ int main() {
       cout << "Invalid input. Please try again.\n\n";
       continue;
     }
-
+  }
 
   // Exiting program
   clearScreen();
+  cout << tui::showCur();
   cout << "Exiting program...\n";
   cout << "Thanks for using our app :)\n\n";
 
@@ -1484,6 +1485,5 @@ int main() {
   }
   delete[] ticketsPtr; // Free the array of Ticket* pointers
   ticketsPtr = nullptr;
-  }
 }
 // This is a lot of lines lol
