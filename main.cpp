@@ -278,11 +278,12 @@ class Ticket {
     }
 
     // Overloaded function
-    void displayTicket() {
+    void displayTicket(Concert &c) {
       string buyerNameStr = (buyerName.length() > 20) ? buyerName.substr(0, 17) + "..." : buyerName;
+      string concertNameStr = (c.title.length() > 22) ? c.title.substr(0, 19) + "..." : c.title;
 
-      cout << left << setw(4) << (to_string(ticketId) + ")") << setw(21) << buyerNameStr << setw(9) << getTier() << "- RM" << fixed << setprecision(2)
-           << getFinalPrice() << '\n';
+      cout << left << setw(4) << (to_string(ticketId) + ")") << setw(21) << buyerNameStr << setw(23) << concertNameStr << setw(9) << getTier() << "RM"
+           << fixed << setprecision(2) << getFinalPrice() << '\n';
     }
 
     // Getters
@@ -711,9 +712,7 @@ Ticket** loadTicketsData(int totalTickets, Concert* concertsPtr, int totalConcer
   if (totalTickets == 0) return nullptr;
 
   ifstream ticketsFile("tickets.csv");
-  if (!ticketsFile.is_open()) {
-    return nullptr;
-  }
+  if (!ticketsFile.is_open()) return nullptr;
 
   Ticket** ptr = new Ticket*[totalTickets]; // Array of Ticket* pointers
   // Each element ptr[i] points to either a StandardTicket object or a VIPTicket object on the heap
@@ -739,7 +738,6 @@ Ticket** loadTicketsData(int totalTickets, Concert* concertsPtr, int totalConcer
 
     int ticketId = stoi(ticketIdStr);
     int concertId = stoi(concertIdStr);
-    float finalPrice = stof(finalPriceStr);
 
     // Find matching concert to get basePrice and VIPRate
     float basePrice = 0.0;
@@ -817,7 +815,6 @@ void addConcertMenu(Concert*&concertsPtr, int &totalConcerts) {
   appendConcert(newConcert);
   cout << "\nConcert added successfully!\n";
   pressEnterToReturn();
-  return;
 }
 
 void viewConcertMenu(Concert* concertsPtr, int totalConcerts) {
@@ -1163,7 +1160,6 @@ void cancelConcertMenu(Concert*&concertsPtr, int &totalConcerts, Ticket**&ticket
     cout << affectedTicketsSold << " ticket(s) cancelled. Total refunded: RM" << fixed << setprecision(2) << totalRefund << '\n';
 
     pressEnterToReturn();
-    return;
   }
 }
 
@@ -1266,8 +1262,12 @@ void viewTicketMenu(Concert* concertsPtr, int totalConcerts, Ticket**&ticketsPtr
     }
 
     // Display all tickets bought
+    cout << left << setw(4) << "ID" << setw(21) << "Buyer" << setw(23) << "Concert" << setw(9) << "Tier"
+         << "Price\n";
+    line();
     for (int i = 0; i < totalTickets; i++) {
-      ticketsPtr[i]->displayTicket(); // using the no params overloaded function
+      int cIdx = findConcertIndexById(concertsPtr, totalConcerts, ticketsPtr[i]->getConcertId());
+      ticketsPtr[i]->displayTicket(concertsPtr[cIdx]); // using the Concert &c overloaded function
     }
 
     Concert summary;
@@ -1395,8 +1395,8 @@ int main() {
 
   const int menuOptsNum = sizeof(menuOpts) / sizeof(menuOpts[0]);
   int choice = 0;
-  char input;
   bool isRunning = true;
+  string errMsg = "";
 
   cout << tui::hideCur();
   tui::showBuffering("Loading concert & ticket modules...", 850);
@@ -1417,6 +1417,11 @@ int main() {
     }
     line();
 
+    if (!errMsg.empty()) {
+      cout << errMsg << '\n';
+      errMsg.clear();
+    }
+
     // Print menu options
     for (int i = 0; i < menuOptsNum; i++) {
       if (i == choice) {
@@ -1431,42 +1436,47 @@ int main() {
                << "    " << (i + 1) << ") " << menuOpts[i] << tui::reset() << "\n";
       }
     }
-    
+
     cout << "\nW/S = Up/Down | E = Confirm | Q = Quit\n";
     cout << "Input: ";
-    cin >> input;
-    cin.ignore(10000, '\n');
+    string input;
+    getline(cin, input);
 
-    if (input == 'w' || input == 'W') { // "W" to move up
-      choice = (choice - 1 + menuOptsNum) % menuOptsNum;
-      clearScreen();
+    bool handled = false;
+    for (char ch : input) {
+      if (ch == 'w' || ch == 'W') { // "W" to move up
+        choice = (choice - 1 + menuOptsNum) % menuOptsNum;
+        handled = true;
 
-    } else if (input == 's' || input == 'S') { // "S" to move down
-      choice = (choice + 1) % menuOptsNum;
-      clearScreen();
+      } else if (ch == 's' || ch == 'S') { // "S" to move down
+        choice = (choice + 1) % menuOptsNum;
+        handled = true;
 
-    } else if (input == 'e' || input == 'E') { // "E" confirm selection
-      clearScreen();
-      switch (choice) {
-        case 0: addConcertMenu(concertsPtr, totalConcerts); break;
-        case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
-        case 2: searchConcertMenu(concertsPtr, totalConcerts); break;
-        case 3: updateConcertMenu(concertsPtr, totalConcerts); break;
-        case 4: cancelConcertMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
-        case 5: bookTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
-        case 6: viewTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
-        case 7: isRunning = false; break; // Quit
+      } else if (ch == 'e' || ch == 'E') { // "E" confirm selection
+        clearScreen();
+        switch (choice) {
+          case 0: addConcertMenu(concertsPtr, totalConcerts); break;
+          case 1: viewConcertMenu(concertsPtr, totalConcerts); break;
+          case 2: searchConcertMenu(concertsPtr, totalConcerts); break;
+          case 3: updateConcertMenu(concertsPtr, totalConcerts); break;
+          case 4: cancelConcertMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
+          case 5: bookTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
+          case 6: viewTicketMenu(concertsPtr, totalConcerts, ticketsPtr, totalTickets); break;
+          case 7: isRunning = false; break; // Quit
+        }
+        handled = true;
+        break;
+
+      } else if (ch == 'q' || ch == 'Q') { // "Q" to quit
+        isRunning = false;
+        handled = true;
+        break;
       }
-      clearScreen();
+    }
 
-    } else if (input == 'q' || input == 'Q') { // "Q" to quit
-      isRunning = false;
-      break;
-
-    } else { // Invalid input
-      clearScreen();
-      cout << "Invalid input. Please try again.\n\n";
-      continue;
+    clearScreen();
+    if (!handled && !input.empty()) {
+      errMsg = "Invalid input. Please try again.\n";
     }
   }
 
@@ -1486,4 +1496,5 @@ int main() {
   delete[] ticketsPtr; // Free the array of Ticket* pointers
   ticketsPtr = nullptr;
 }
+
 // This is a lot of lines lol
